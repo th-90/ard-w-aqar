@@ -1,0 +1,118 @@
+.about-hero-sub {
+  color: var(--text-muted) !important;
+  max-width: 500px;
+  text-align: left;
+}
+
+/* Mission Section */
+.about-mission-text {
+  color: var(--text-muted);
+  line-height: 1.8;
+  margin-bottom: 16px;
+}
+
+.about-mission-image {
+  width: 100%;
+  border-radius: 8px;
+  border: 1px solid var(--border-main);
+  display: block;
+  min-height: 300px;
+  object-fit: cover;
+  background: linear-gradient(135deg, var(--card-bg), var(--border-main));
+}
+
+/* Values Section */
+.about-values-bg {
+  background: var(--highlight-bg);
+}
+
+.value-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border-main);
+  border-radius: 8px;
+  padding: 28px 20px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.value-card:hover {
+  border-color: var(--brand-primary);
+  box-shadow: 0 4px 12px var(--shadow-light);
+}
+
+.value-icon {
+  font-family: monospace;
+  font-size: 26px;
+  font-weight: 700;
+  -webkit-text-stroke: 1px var(--brand-primary);
+  color: var(--transparent);
+  margin-bottom: 14px;
+  display: block;
+}
+
+.value-card h3 {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.value-card p {
+  font-size: 14px;
+  color: var(--text-muted);
+  line-height: 1.7;
+}
+
+/* Story Section */
+.story-inner {
+  max-width: 720px;
+}
+
+.about-story-text {
+  color: var(--text-muted);
+  margin-bottom: 16px;
+  line-height: 1.8;
+}
+
+/* Action Banner (About Us specific) */
+.about-action-banner {
+  background: var(--highlight-bg);
+  border-top: 1px solid var(--border-main);
+  border-bottom: 1px solid var(--border-main);
+  padding: 80px 5%;
+}
+
+.about-banner-title {
+  font-size: 24px;
+  color: var(--text-primary);
+}
+
+.about-banner-text {
+  color: var(--text-muted);
+  max-width: 480px;
+  margin: 0 auto 32px;
+}
+
+.about-signin-text {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.about-signin-link {
+  color: var(--brand-primary);
+  text-decoration: underline;
+  transition: opacity 0.2s;
+}
+
+.about-signin-link:hover {
+  opacity: 0.75;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+  .about-mission-image {
+    min-height: 200px;
+  }
+  
+  .about-action-banner {
+    padding: 60px 5%;
+  }
+}

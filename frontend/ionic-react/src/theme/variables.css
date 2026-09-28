@@ -1,0 +1,177 @@
+:root {
+  --ion-color-primary: #2563eb;
+  --ion-color-primary-rgb: 37, 99, 235;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #2057cf;
+  --ion-color-primary-tint: #3b73ed;
+
+  --ion-color-secondary: #6366f1;
+  --ion-color-secondary-rgb: 99, 102, 241;
+
+  --ion-color-tertiary: #0d6efd;
+  --ion-color-tertiary-rgb: 13, 110, 253;
+
+  --ion-color-success: #22c55e;
+  --ion-color-success-rgb: 34, 197, 94;
+
+  --ion-color-warning: #ffc107;
+  --ion-color-warning-rgb: 255, 193, 7;
+
+  --ion-color-danger: #ef4444;
+  --ion-color-danger-rgb: 239, 68, 68;
+
+  --ion-color-medium: #64748b;
+  --ion-color-medium-rgb: 100, 116, 139;
+
+  --ion-color-light: #f6f8fc;
+  --ion-color-light-rgb: 246, 248, 252;
+
+  /* ============================================================
+     Brand tokens mirrored 1:1 from the web app (frontend/react
+     src/assets/css/index.css) so var(--awa-*) == web var(--...)
+     ============================================================ */
+  --awa-brand: #2563eb;              /* --brand-primary        */
+  --awa-brand-secondary: #6366f1;    /* --brand-secondary      */
+  --awa-accent: #0d6efd;             /* --accent (bootstrap)   */
+  --awa-text-primary: #0f172a;       /* --text-primary         */
+  --awa-text-muted: #64748b;         /* --text-muted           */
+  --awa-text-dark: #212529;          /* tooltip text-dark      */
+  --awa-text-light: #ffffff;         /* --text-light           */
+  --awa-border: #dae0e9;             /* --border-main          */
+  --awa-border-light: #ebeff3;       /* --border-light         */
+  --awa-page-bg: #f6f8fc;            /* --page-bg (brightened) */
+  --awa-card-bg: #ffffff;            /* --card-bg (true white) */
+  --awa-image-bg: #f0f0f0;           /* card image fallback bg (web #f0f0f0) */
+
+  /* Tinted surfaces */
+  --awa-highlight-bg: rgba(37, 99, 235, 0.1);     /* --highlight-bg      */
+  --awa-highlight-subtle: rgba(37, 99, 235, 0.04);/* --highlight-subtle  */
+  --awa-radial-glow: rgba(37, 99, 235, 0.05);     /* --radial-glow       */
+  --awa-filter-active-bg: rgba(37, 99, 235, 0.1); /* --filter-active-bg  */
+  --awa-search-focus-border: #2563eb;
+  --awa-search-focus-shadow: rgba(37, 99, 235, 0.2);
+  --awa-form-submit-hover: #1d4ed8;   /* --form-submit-hover   */
+  --awa-navbar-bg: rgba(255, 255, 255, 0.82);
+  --awa-navbar-blur: blur(16px) saturate(180%);
+
+  /* Shadows */
+  --awa-shadow-light: rgba(0, 0, 0, 0.04);  /* --shadow-light  */
+  --awa-shadow-medium: rgba(0, 0, 0, 0.06); /* --shadow-medium */
+  --awa-shadow-heavy: rgba(0, 0, 0, 0.3);   /* --shadow-heavy  */
+
+  /* Badges — exact colours rendered by the web app's Bootstrap
+     badge styles (PropertyCard.jsx getTypeBadgeClass) */
+  --awa-badge-apartment: #0d6efd;  /* bg-primary        */
+  --awa-badge-building: #ffc107;   /* bg-warning        */
+  --awa-badge-land: #198754;       /* bg-success        */
+  --awa-badge-business: #ffc107;   /* bg-warning        */
+  --awa-badge-personal: #0dcaf0;   /* bg-info           */
+  --awa-badge-secondary: #6c757d;  /* bg-secondary      */
+  --awa-badge-dark-text: #212529;  /* text-dark         */
+  --awa-badge-radius: 3px;
+
+  /* Ratings */
+  --awa-rating-gold: #ffc107;
+  --awa-rating-base: #dee2e6;
+  --awa-rating-strong: #212529;
+  --awa-rating-count: #6c757d;
+  --awa-rating-empty: #adb5bd;
+
+  /* Semantic message colours */
+  --awa-success: #22c55e;  /* --msg-success-color */
+  --awa-danger: #ef4444;   /* --msg-error-color   */
+
+  /* Radius rhythm */
+  --awa-radius-card: 16px;          /* .card/.alert/.list-group */
+  --awa-radius-property-card: 16px; /* .property-card (modern)  */
+  --awa-radius-button: 12px;        /* .button-primary/outline  */
+
+  /* Typography + Ionic theme */
+  --ion-font-family:
+    'Segoe UI', system-ui, -apple-system, 'Inter', sans-serif;
+  --ion-background-color: var(--awa-page-bg);
+  --ion-text-color: var(--awa-text-primary);
+  --ion-toolbar-background: var(--awa-navbar-bg);
+  --ion-item-background: #ffffff;
+  --ion-card-background: var(--awa-card-bg);
+
+  --ion-safe-area-top: env(safe-area-inset-top);
+  --ion-safe-area-bottom: env(safe-area-inset-bottom);
+
+  /* ============================================================
+     MODERN 2026 SURFACE LAYER — new tokens (all --awa-* prefix)
+     ============================================================ */
+
+  /* Brand gradient accents */
+  --awa-brand-gradient: linear-gradient(135deg, #2563eb 0%, #6366f1 100%);
+  --awa-text-gradient: linear-gradient(120deg, #2563eb 0%, #6366f1 55%, #0d6efd 100%);
+
+  /* Surfaces */
+  --awa-surface: #ffffff;
+  --awa-surface-border: #eef1f6;
+  --awa-surface-muted: #f8fafc;
+
+  /* Brand tints — soft-tint pills, chips, active filter states */
+  --awa-tint-primary: rgba(37, 99, 235, 0.08);
+  --awa-tint-primary-strong: rgba(37, 99, 235, 0.14);
+  --awa-tint-secondary: rgba(99, 102, 241, 0.08);
+
+  /* Shadows */
+  --awa-shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04),
+    0 8px 24px rgba(37, 99, 235, 0.06);
+  --awa-shadow-soft: 0 2px 10px rgba(16, 24, 40, 0.05);
+  --awa-shadow-float: 0 12px 40px rgba(16, 24, 40, 0.14);
+  --awa-shadow-primary-btn: 0 8px 24px rgba(37, 99, 235, 0.35);
+  --awa-shadow-tabbar: 0 -1px 20px rgba(16, 24, 40, 0.08);
+  --awa-ring-brand: 0 0 0 4px rgba(37, 99, 235, 0.16);
+
+  /* Radius scale */
+  --awa-radius-sm: 8px;
+  --awa-radius-md: 14px;
+  --awa-radius-lg: 20px;
+  --awa-radius-xl: 24px;
+  --awa-radius-pill: 999px;
+
+  /* Spacing scale — 1 unit = 4px */
+  --awa-space-1: 4px;
+  --awa-space-2: 8px;
+  --awa-space-3: 12px;
+  --awa-space-4: 16px;
+  --awa-space-5: 20px;
+  --awa-space-6: 24px;
+  --awa-space-7: 32px;
+  --awa-space-8: 48px;
+
+  /* Glassy chrome */
+  --awa-glass-blur: blur(16px) saturate(180%);
+  --awa-tabbar-bg: rgba(255, 255, 255, 0.86);
+  --awa-header-bg: rgba(255, 255, 255, 0.82);
+
+  /* Skeleton */
+  --awa-skeleton-bg: #eef1f6;
+  --awa-skeleton-shine: #f8fafc;
+
+  /* Hero canvas */
+  --awa-hero-bg: linear-gradient(160deg, #0d1b3e 0%, #132a5e 42%, #1e3a8a 100%);
+  --awa-hero-glow: rgba(99, 102, 241, 0.35);
+  --awa-hero-text: #ffffff;
+  --awa-hero-text-muted: rgba(226, 232, 240, 0.85);
+
+  /* Motion */
+  --awa-speed-fast: 0.15s;
+  --awa-speed-base: 0.25s;
+  --awa-speed-slow: 0.4s;
+  --awa-ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  /* Safe-area helpers (Ionic already applies these to the header
+     toolbar + tab bar internally via --ion-safe-area-*) */
+  --awa-safe-top: env(safe-area-inset-top, 0px);
+  --awa-safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  /* Fonts */
+  --awa-font-sans:
+    'Segoe UI', system-ui, -apple-system, 'Inter', sans-serif;
+  --awa-font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas,
+    'Liberation Mono', monospace;
+}

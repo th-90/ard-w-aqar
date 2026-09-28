@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Ard W Aqar</string>
+    <string name="title_activity_main">Ard W Aqar</string>
+    <string name="package_name">com.ardwaqar.app</string>
+    <string name="custom_url_scheme">com.ardwaqar.app</string>
+</resources>

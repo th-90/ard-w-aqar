@@ -1,0 +1,32 @@
+h1 {
+  color: var(--brand-primary);
+}
+
+.login-card {
+  max-width: 500px;
+}
+
+.login-signup-link {
+  color: var(--text-muted);
+}
+
+.login-signup-link a {
+  color: var(--brand-primary);
+  text-decoration: none;
+  transition: opacity 0.2s;
+}
+
+.login-signup-link a:hover {
+  opacity: 0.75;
+}
+
+.forgot-password-link {
+  color: var(--brand-primary);
+  font-size: 0.85rem;
+  text-decoration: none;
+  transition: opacity 0.2s;
+}
+
+.forgot-password-link:hover {
+  opacity: 0.75;
+}

@@ -1,0 +1,32 @@
+.dashboard-filter-row {
+  margin-bottom: 16px;
+}
+
+.rental-empty-state {
+  padding: 40px;
+  text-align: center;
+}
+
+.rental-empty-state h4 {
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+
+.rental-empty-state p {
+  color: var(--text-muted);
+  margin-bottom: 0;
+}
+
+.dashboard-filter-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 768px) {
+  .dashboard-filter-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}

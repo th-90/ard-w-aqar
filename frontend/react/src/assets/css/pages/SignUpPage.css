@@ -1,0 +1,110 @@
+.signup-section {
+  background: var(--page-bg);
+  min-height: 60vh;
+  display: flex;
+  align-items: center;
+}
+
+.signup-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border-main);
+  border-radius: 12px;
+  padding: 40px 32px;
+  box-shadow: 0 4px 16px var(--shadow-light);
+}
+
+.signup-card h2 {
+  color: var(--text-primary);
+}
+
+.signup-form .form-label {
+  color: var(--text-primary);
+  font-family: monospace;
+  font-size: 12px;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.signup-form .form-control {
+  background: var(--page-bg);
+  border: 1px solid var(--border-main);
+  color: var(--text-primary);
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 14px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.signup-form .form-control:focus {
+  background: var(--page-bg);
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 0 0.25rem var(--search-focus-shadow);
+  color: var(--text-primary);
+}
+
+.signup-form .form-control::placeholder {
+  color: var(--text-muted);
+}
+
+.signup-form .form-check-input:checked {
+  background-color: var(--brand-primary);
+  border-color: var(--brand-primary);
+}
+
+.signup-form .form-check-input:focus {
+  box-shadow: 0 0 0 0.25rem var(--search-focus-shadow);
+}
+
+.signup-form small.text-muted {
+  color: var(--text-muted) !important;
+  font-size: 12px;
+}
+
+.signup-submit {
+  background-color: var(--brand-primary) !important;
+  border-color: var(--brand-primary) !important;
+  color: var(--white) !important;
+  padding: 14px;
+  font-weight: 700;
+  font-size: 14px;
+  text-transform: uppercase;
+  border-radius: 4px;
+  transition: all 0.2s;
+}
+
+.signup-submit:hover {
+  background-color: var(--form-submit-hover) !important;
+  border-color: var(--form-submit-hover) !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px var(--shadow-medium);
+}
+
+/* New class for the "Sign In" link */
+.signup-login-link {
+  color: var(--text-muted);
+}
+
+.signup-login-link a {
+  color: var(--brand-primary);
+  text-decoration: none;
+  transition: opacity 0.2s;
+}
+
+.signup-login-link a:hover {
+  opacity: 0.75;
+}
+
+@media (max-width: 768px) {
+  .signup-card {
+    padding: 24px 16px;
+  }
+  .signup-section {
+    min-height: 50vh;
+  }
+}
+
+@media (max-width: 480px) {
+  .signup-card {
+    padding: 20px 12px;
+  }
+}

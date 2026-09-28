@@ -1,0 +1,18 @@
+.dashboard-filter-row {
+  margin-bottom: 16px;
+}
+
+.sale-empty-state {
+  padding: 40px;
+  text-align: center;
+}
+
+.sale-empty-state h4 {
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+
+.sale-empty-state p {
+  color: var(--text-muted);
+  margin-bottom: 0;
+}

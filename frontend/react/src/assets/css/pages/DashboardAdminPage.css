@@ -1,0 +1,133 @@
+.admin-panel {
+  padding: 20px;
+}
+
+.admin-actions {
+  margin-bottom: 24px;
+}
+
+.admin-user-list {
+  background: var(--card-bg);
+  border: 1px solid var(--border-main);
+  border-radius: 8px;
+  padding: 0;
+  overflow: hidden;
+}
+
+.admin-user-list .list-group-item {
+  background: transparent;
+  border-color: var(--border-main);
+  padding: 16px 20px;
+}
+
+.admin-user-list .list-group-item:hover {
+  background: var(--highlight-subtle);
+}
+
+.admin-user-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.admin-user-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--brand-primary);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.admin-user-details {
+  flex: 1;
+}
+
+.admin-user-name {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.admin-user-email {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.admin-role-badge {
+  font-size: 11px;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+
+.admin-role-badge.user {
+  background: var(--highlight-bg);
+  color: var(--brand-primary);
+}
+
+.admin-role-badge.admin {
+  background: var(--success-bg);
+  color: var(--msg-success-color);
+}
+
+.admin-role-badge.super_admin {
+  background: rgba(124, 58, 237, 0.15);
+  color: rgb(124, 58, 237);
+  font-weight: 700;
+}
+
+.admin-role-badge.support {
+  background: var(--msg-loading-bg);
+  color: var(--brand-secondary);
+}
+
+.admin-role-badge.host {
+  background: rgba(20, 184, 166, 0.15);
+  color: rgb(13, 148, 136);
+  font-weight: 700;
+}
+
+.admin-impersonate-btn {
+  padding: 6px 16px;
+  border: 1px solid var(--brand-primary);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--brand-primary);
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.admin-impersonate-btn:hover {
+  background: var(--brand-primary);
+  color: white;
+}
+
+.admin-loading {
+  text-align: center;
+  padding: 40px;
+  color: var(--text-muted);
+}
+
+.admin-loading .spinner-border {
+  margin-bottom: 12px;
+}
+
+.admin-empty-state {
+  text-align: center;
+  padding: 40px;
+  color: var(--text-muted);
+}
+
+.admin-error {
+  background: var(--error-bg);
+  color: var(--msg-error-color);
+  border: 1px solid var(--msg-error-color);
+  border-radius: 4px;
+  padding: 12px;
+  margin-bottom: 16px;
+}

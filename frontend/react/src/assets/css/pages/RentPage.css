@@ -1,0 +1,114 @@
+.rent-page {
+  min-height: 80vh;
+}
+
+.rent-hero {
+  background: var(--highlight-bg);
+  border: 1px solid var(--border-main);
+  border-radius: 16px;
+  padding: 48px 32px;
+  margin: 24px auto;
+  max-width: 1200px;
+  text-align: center;
+}
+
+.rent-hero h1 {
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.rent-hero h1 span {
+  color: var(--brand-primary);
+}
+
+.rent-hero p {
+  font-size: 16px;
+  color: var(--text-muted);
+  margin-bottom: 32px;
+}
+
+/* Search Box Layout (NEW - Added by me) */
+.rent-hero-search {
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+.rent-hero-search .input-group {
+  padding: 8px;
+  background: var(--card-bg);
+  border: 1px solid var(--border-main);
+  border-radius: 32px;
+  box-shadow: 0 4px 12px var(--shadow-medium);
+}
+
+/* Existing Styles (Kept) */
+.rent-hero .input-group {
+  box-shadow: 0 4px 16px var(--shadow-medium) !important;
+  border-radius: 32px !important;
+  border: 1px solid var(--border-main) !important;
+}
+
+.rent-hero .input-group .form-control {
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 32px !important;
+  background: transparent !important;
+}
+
+.rent-hero .btn-primary {
+  border-radius: 24px !important;
+  padding: 0 24px !important;
+  font-weight: 600 !important;
+}
+
+.rent-page .property-card {
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.rent-page .property-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 12px 32px var(--shadow-medium);
+}
+
+.filter-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+  .rent-hero {
+    padding: 32px 16px;
+  }
+
+  .rent-hero h1 {
+    font-size: 24px;
+  }
+
+  .rent-hero p {
+    font-size: 14px;
+    margin-bottom: 24px;
+  }
+
+  .rent-hero-search {
+    max-width: 100%;
+  }
+
+  .filter-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .rent-hero {
+    padding: 24px 12px;
+  }
+
+  .rent-hero h1 {
+    font-size: 20px;
+  }
+}

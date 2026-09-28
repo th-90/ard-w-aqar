@@ -1,0 +1,215 @@
+.hero-section {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  overflow: hidden;
+  text-align: center;
+  margin-top: -76px;
+}
+
+.hero-video {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+}
+
+.hero-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.3);
+  z-index: 2;
+}
+
+.hero-glow {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: radial-gradient(ellipse 60% 50% at 50% 60%, rgba(37, 99, 235, 0.05) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.hero-title {
+  color: var(--text-light);
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 1.1;
+  max-width: 100%;
+  margin: 0 auto 16px;
+  text-align: center;
+  display: block;
+  white-space: nowrap;
+}
+
+.hero-title-wrapper {
+  width: 100%;
+  max-width: 100%;
+  text-align: center;
+}
+
+.hero-title em {
+  color: var(--brand-primary);
+  font-style: normal;
+  margin-left: 0;
+}
+
+.hero-sub {
+  font-size: 18px;
+  color: var(--text-light);
+  max-width: 520px;
+  margin: 0 auto 48px;
+  line-height: 1.6;
+  text-align: center;
+  width: 100%;
+}
+
+/* Desktop: Buttons side by side (min-width ensures this only applies on large screens) */
+.action-buttons {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  flex-wrap: nowrap;
+  width: 100%;
+}
+
+.action-buttons .button-primary,
+.action-buttons .button-outline {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.hero-button-outline {
+  color: var(--white) !important;
+}
+
+/* How It Works Section */
+.how-it-works {
+  background: var(--highlight-bg);
+  scroll-margin-top: 65px;
+}
+
+/* Rental Steps Section */
+.rental-steps {
+  background: var(--page-bg);
+}
+
+/* Action Banner Section */
+.action-banner {
+  background: var(--highlight-bg);
+  border-top: 1px solid var(--border-main);
+  border-bottom: 1px solid var(--border-main);
+  padding: 80px 5%;
+}
+
+.banner-cta {
+  border-top: 1px solid var(--border-main);
+}
+
+.banner-cta h2 {
+  font-size: 24px;
+  color: var(--text-primary);
+}
+
+.banner-cta p {
+  color: var(--text-muted);
+  max-width: 480px;
+  margin: 0 auto 32px;
+}
+
+.banner-cta .action-signin {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+/* Listings Section */
+.listings {
+  background: var(--page-bg);
+  scroll-margin-top: 65px;
+}
+
+.listings-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 48px;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.listings-header .section-title {
+  margin-bottom: 0;
+}
+
+.filter-buttons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+  .hero-title {
+    font-size: 36px;
+    max-width: 100%;
+  }
+  
+  .hero-section {
+    padding: 80px 5% 60px;
+  }
+  
+  .hero-sub {
+    font-size: 16px;
+    margin-bottom: 32px;
+  }
+  
+  /* Stack buttons on ANY screen smaller than 768px */
+  .action-buttons {
+    flex-wrap: wrap;
+    flex-direction: column;
+    gap: 8px;
+  }
+  
+  .listings-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .filter-buttons {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-title {
+    font-size: 28px;
+  }
+  
+  .hero-sub {
+    font-size: 14px;
+    margin-bottom: 24px;
+  }
+}

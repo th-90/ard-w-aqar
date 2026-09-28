@@ -1,0 +1,58 @@
+.social-auth-divider {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 1.5rem 0 1rem;
+    color: #6b7280;
+    font-size: 0.85rem;
+}
+
+.social-auth-divider::before,
+.social-auth-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background-color: #e5e7eb;
+}
+
+.social-auth-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.btn-social {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    background-color: #ffffff;
+    color: #1f2937;
+    border: 1px solid #d1d5db;
+    font-weight: 500;
+}
+
+/* Inline SVG rather than an <img> so the mark inherits the button's sizing
+   without a second network request, and cannot end up as a broken-image icon
+   if the asset path is wrong. */
+.provider-mark {
+    flex: none;
+    display: block;
+}
+
+.btn-social:hover:not(:disabled) {
+    background-color: #f9fafb;
+    border-color: #9ca3af;
+    color: #111827;
+}
+
+.btn-social:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.social-auth-note {
+    margin-top: 0.75rem;
+    font-size: 0.8rem;
+    color: #6b7280;
+}

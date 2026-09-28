@@ -1,0 +1,1250 @@
+/* =====================================================================
+   Ard W Aqar — mobile component styles
+   Mirrors the web app look (frontend/react/src/assets/css/) while
+   applying a modern 2026 mobile surface layer.
+   Tokens live in ./variables.css (all names prefixed --awa-*).
+   ===================================================================== */
+
+/* ===== App chrome ============================================== */
+
+/* Glassy header: translucent white + blur + hairline border (web .navbar) */
+ion-toolbar {
+  --background: var(--awa-header-bg);
+  --border-color: var(--awa-surface-border);
+  --border-width: 0 0 1px 0;
+  -webkit-backdrop-filter: var(--awa-glass-blur);
+  backdrop-filter: var(--awa-glass-blur);
+}
+
+ion-title {
+  font-weight: 600;
+  color: var(--awa-text-primary);
+  letter-spacing: -0.01em;
+}
+
+/* Brand wordmark style used on the home toolbar (web .navbar-brand) */
+.app-brand-title,
+ion-title.app-brand {
+  font-family: var(--awa-font-mono);
+  text-transform: uppercase;
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--awa-brand);
+  letter-spacing: 0;
+}
+
+/* ===== Tab bar: icon-button design (rounded chip per tab) ======= */
+ion-tab-bar {
+  --background: var(--awa-tabbar-bg);
+  --border: 1px solid var(--awa-surface-border);
+  border-top: 1px solid var(--awa-surface-border);
+  -webkit-backdrop-filter: var(--awa-glass-blur);
+  backdrop-filter: var(--awa-glass-blur);
+  box-shadow: var(--awa-shadow-tabbar);
+  height: calc(66px + var(--ion-safe-area-bottom, env(safe-area-inset-bottom)));
+  padding-top: 6px;
+}
+
+ion-tab-button {
+  --color: var(--awa-text-muted);
+  --color-selected: var(--awa-brand);
+  --ripple-color: var(--awa-brand);
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  margin: 0 6px;
+  border-radius: 18px;
+  min-height: 54px;
+  transition: background var(--awa-speed-base) var(--awa-ease-out);
+}
+
+/* Circular tinted "button" behind the active icon */
+ion-tab-button::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  width: 44px;
+  height: 40px;
+  border-radius: 14px;
+  background: transparent;
+  transition: background var(--awa-speed-base) var(--awa-ease-out);
+  pointer-events: none;
+}
+
+ion-tab-button.tab-selected::before {
+  background: var(--awa-tint-primary);
+}
+
+ion-tab-button ion-icon {
+  position: relative;
+  font-size: 23px;
+  color: var(--color);
+  transition: color var(--awa-speed-base) var(--awa-ease-out);
+}
+
+ion-tab-button.tab-selected ion-icon {
+  color: var(--awa-brand);
+}
+
+ion-tab-button ion-label {
+  position: relative;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--color);
+}
+
+ion-tab-button.tab-selected ion-label {
+  color: var(--awa-brand);
+  font-weight: 700;
+}
+
+/* Favourites count badge on the heart tab */
+.awa-tab-badge {
+  position: absolute;
+  top: 2px;
+  right: calc(50% - 26px);
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--awa-danger, #ef4444);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 17px;
+  text-align: center;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+  pointer-events: none;
+}
+
+/* ===== Buttons (web .button-primary / .button-outline) ========== */
+ion-button {
+  --border-radius: var(--awa-radius-button);
+  --box-shadow: none;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  min-height: 48px;
+  --padding-top: 14px;
+  --padding-bottom: 14px;
+  --padding-start: 24px;
+  --padding-end: 24px;
+  transition: transform var(--awa-speed-fast) var(--awa-ease-out),
+    box-shadow var(--awa-speed-base) var(--awa-ease-out),
+    opacity var(--awa-speed-fast) ease;
+}
+
+/* Default solid buttons (fill="solid" or no fill): brand gradient CTA */
+ion-button:where(:not([fill]), [fill='solid']) {
+  --background: var(--awa-brand-gradient);
+  --background-activated: #1d4ed8;
+  --background-hover: #2057cf;
+  --color: #ffffff;
+  --box-shadow: var(--awa-shadow-primary-btn);
+}
+
+ion-button:where(:not([fill]), [fill='solid']):active:not(.button-disabled) {
+  transform: scale(0.98);
+}
+
+ion-button.button-disabled {
+  transform: none;
+  opacity: 0.7;
+}
+
+/* Outline default (web .button-outline) */
+ion-button[fill='outline'] {
+  --background: transparent;
+  --background-activated: var(--awa-tint-primary);
+  --background-hover: var(--awa-tint-primary);
+  --color: var(--awa-text-primary);
+  --border-color: var(--awa-border);
+  --border-width: 1px;
+  --border-style: solid;
+  --box-shadow: none;
+}
+
+/* ===== .aa-btn-* explicit treatment (prefer over IonButton host) */
+.aa-btn-primary {
+  --background: var(--awa-brand-gradient);
+  --background-activated: #1d4ed8;
+  --background-hover: #2057cf;
+  --color: #ffffff;
+  --border-radius: var(--awa-radius-md);
+  --box-shadow: var(--awa-shadow-primary-btn);
+}
+
+.aa-btn-outline {
+  --background: transparent;
+  --background-activated: var(--awa-tint-primary);
+  --background-hover: var(--awa-tint-primary);
+  --color: var(--awa-brand);
+  --border-color: var(--awa-brand);
+  --border-width: 1px;
+  --border-style: solid;
+  --border-radius: var(--awa-radius-md);
+  --box-shadow: none;
+}
+
+.aa-btn-soft {
+  --background: var(--awa-tint-primary);
+  --background-activated: var(--awa-tint-primary-strong);
+  --background-hover: var(--awa-tint-primary-strong);
+  --color: var(--awa-brand);
+  --border-radius: var(--awa-radius-md);
+  --box-shadow: var(--awa-shadow-soft);
+}
+
+.aa-btn-ghost {
+  --background: transparent;
+  --background-activated: var(--awa-surface-muted);
+  --background-hover: var(--awa-surface-muted);
+  --color: var(--awa-text-muted);
+  --border-radius: var(--awa-radius-md);
+  --box-shadow: none;
+}
+
+.aa-btn-light {
+  --background: rgba(255, 255, 255, 0.14);
+  --background-activated: rgba(255, 255, 255, 0.24);
+  --background-hover: rgba(255, 255, 255, 0.2);
+  --color: #ffffff;
+  --border-radius: var(--awa-radius-md);
+  --border-color: rgba(255, 255, 255, 0.35);
+  --border-width: 1px;
+  --border-style: solid;
+  --box-shadow: none;
+}
+
+.aa-btn-sm {
+  min-height: 40px;
+  --min-height: 40px;
+  --padding-start: 16px;
+  --padding-end: 16px;
+  font-size: 0.82rem;
+}
+
+.aa-btn-lg {
+  min-height: 52px;
+  --min-height: 52px;
+}
+
+.aa-btn-block {
+  --width: 100%;
+}
+
+/* ===== Auth card (web .card shadow-sm / .login-card) ============ */
+.awa-auth-card {
+  background: var(--awa-card-bg, #ffffff);
+  border: 1px solid var(--awa-surface-border, #eef1f6);
+  border-radius: 20px;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05),
+    0 12px 32px rgba(37, 99, 235, 0.08);
+  padding: 26px 22px 24px;
+  max-width: 460px;
+  margin: 4px auto 0;
+}
+
+.awa-auth-card .awa-field {
+  margin-bottom: 14px;
+}
+
+.awa-auth-card .awa-field ion-label {
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--awa-text-primary, #0f172a);
+  margin-bottom: 6px;
+  display: block;
+}
+
+.awa-auth-brand h1,
+.awa-auth-brand h2 {
+  margin: 0;
+  font-family: var(--awa-font-mono);
+  letter-spacing: -0.02em;
+}
+
+.awa-auth-brand p {
+  color: var(--awa-text-muted, #64748b);
+}
+
+/* ===== Search bar (web .search-box / .rent-hero-search pill) ==== */
+ion-searchbar {
+  --background: var(--awa-surface);
+  --color: var(--awa-text-primary);
+  --placeholder-color: var(--awa-text-muted);
+  --icon-color: var(--awa-text-muted);
+  --clear-button-color: var(--awa-text-muted);
+  --border-radius: var(--awa-radius-pill);
+  --box-shadow: none;
+  border: 1px solid var(--awa-surface-border);
+  border-radius: var(--awa-radius-pill);
+  box-shadow: var(--awa-shadow-soft);
+  margin: 0 0 8px;
+  --padding-top: 4px;
+  --padding-bottom: 4px;
+}
+
+ion-searchbar:focus-within {
+  border-color: var(--awa-search-focus-border);
+  box-shadow:
+    0 0 0 0.2rem var(--awa-search-focus-shadow),
+    var(--awa-shadow-soft);
+}
+
+/* ===== Segment (web nav-style uppercase tabs) ==================== */
+ion-segment {
+  --background: transparent;
+  border-bottom: 1px solid var(--awa-border);
+  margin-bottom: 14px;
+}
+
+ion-segment-button {
+  --color: var(--awa-text-muted);
+  --color-checked: var(--awa-brand);
+  --indicator-color: transparent;
+  --indicator-box-shadow: none;
+  --background: transparent;
+  --background-checked: transparent;
+  --padding-end: 12px;
+  --padding-start: 12px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  min-height: 44px;
+  border-bottom: 2px solid transparent;
+}
+
+ion-segment-button.segment-button-checked {
+  border-bottom-color: var(--awa-brand);
+}
+
+/* ===== Filter buttons (web .filter-btn) ========================== */
+.filter-chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding: 2px 0 12px;
+}
+
+.filter-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 6px 16px;
+  border: 1px solid var(--awa-surface-border);
+  border-radius: var(--awa-radius-pill);
+  background: var(--awa-surface);
+  color: var(--awa-text-muted);
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow: var(--awa-shadow-soft);
+  transition: border-color 0.2s, color 0.2s, background 0.2s, box-shadow 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.filter-btn:active {
+  transform: scale(0.97);
+}
+
+.filter-btn:hover,
+.filter-btn--active {
+  border-color: var(--awa-brand);
+  color: var(--awa-brand);
+  background: var(--awa-tint-primary);
+}
+
+.filter-btn--active {
+  font-weight: 700;
+  box-shadow: var(--awa-ring-brand);
+}
+
+/* ===== Hero banner (web .hero-section) =========================== */
+.hero-banner {
+  position: relative;
+  color: #fff;
+  padding: 48px 20px 56px;
+  text-align: center;
+  overflow: hidden;
+  border-radius: 0 0 var(--awa-radius-xl) var(--awa-radius-xl);
+  background:
+    radial-gradient(
+      ellipse 110% 72% at 50% -12%,
+      var(--awa-hero-glow) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 60% 50% at 88% 112%,
+      rgba(13, 110, 253, 0.32) 0%,
+      transparent 62%
+    ),
+    var(--awa-hero-bg);
+  box-shadow: 0 16px 40px rgba(16, 24, 40, 0.16);
+}
+
+.hero-banner h1 {
+  margin: 0 0 10px;
+  color: var(--awa-hero-text);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.hero-banner h1 em {
+  font-style: normal;
+  background: linear-gradient(120deg, #60a5fa 0%, #818cf8 50%, #c7d2fe 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.hero-banner p {
+  margin: 0 auto 22px;
+  color: var(--awa-hero-text-muted);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  max-width: 460px;
+}
+
+.hero-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 320px;
+  margin: 0 auto;
+}
+
+.hero-banner ion-button {
+  height: 48px;
+  margin: 0;
+}
+
+.hero-banner ion-button:where(:not([fill]), [fill='solid']) {
+  --background: var(--awa-brand-gradient);
+  --background-activated: #1d4ed8;
+  --background-hover: #2057cf;
+  --border-radius: var(--awa-radius-md);
+  --box-shadow: var(--awa-shadow-primary-btn);
+}
+
+.hero-banner ion-button[fill='outline'] {
+  --background: rgba(255, 255, 255, 0.08);
+  --background-activated: rgba(255, 255, 255, 0.16);
+  --background-hover: rgba(255, 255, 255, 0.12);
+  --color: #f8fafc;
+  --border-color: rgba(255, 255, 255, 0.35);
+  --border-width: 1px;
+  --border-style: solid;
+  --border-radius: var(--awa-radius-md);
+  --box-shadow: none;
+}
+
+/* ===== Listing hero panel (web .rent-hero) ======================= */
+.listings-hero {
+  background: var(--awa-highlight-bg);
+  border: 1px solid var(--awa-border);
+  border-radius: var(--awa-radius-card);
+  padding: 20px 16px 8px;
+  margin-bottom: 12px;
+}
+
+.listings-hero ion-segment {
+  border-bottom: none;
+  margin-bottom: 6px;
+}
+
+.listings-hero ion-searchbar {
+  box-shadow: var(--awa-shadow-soft);
+}
+
+/* ===== Section titles (web .section-title) ======================= */
+.section-title {
+  margin: 0 0 16px;
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--awa-text-primary);
+  letter-spacing: -0.01em;
+}
+
+/* ===== Property card (web .property-card) ========================= */
+.property-card {
+  --background: var(--awa-surface);
+  border: 1px solid var(--awa-surface-border);
+  border-radius: var(--awa-radius-property-card);
+  overflow: hidden;
+  margin: 0;
+  box-shadow: var(--awa-shadow-card);
+  transition: transform var(--awa-speed-fast) var(--awa-ease-out),
+    border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.property-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--awa-brand);
+  box-shadow: var(--awa-shadow-float);
+}
+
+.property-card:active {
+  transform: scale(0.98);
+}
+
+.property-card ion-card-header {
+  padding: 0;
+}
+
+.property-card ion-card-content {
+  padding: 16px;
+}
+
+.property-card__media {
+  position: relative;
+  height: 200px;
+  background: var(--awa-image-bg);
+  margin: 0;
+  padding: 0;
+}
+
+.property-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.property-card__media .type-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+}
+
+.property-card__fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #999;
+  font-size: 0.9rem;
+  text-align: center;
+  padding: 8px;
+}
+
+.property-card__fav {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 3;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  color: var(--awa-text-primary);
+}
+
+.property-card__fav:active {
+  transform: scale(0.9);
+}
+
+.property-card__fav--on {
+  color: var(--awa-danger);
+}
+
+/* ===== Property price / rating / title (web .property-*) ========= */
+.property-price {
+  font-family: var(--awa-font-mono);
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--awa-brand);
+  margin: 0;
+}
+
+.property-rating {
+  margin: 4px 0 8px;
+}
+
+.property-title {
+  font-weight: 600;
+  color: var(--awa-text-primary);
+  font-size: 0.98rem;
+  margin: 0 0 2px;
+}
+
+.property-location {
+  font-size: 0.82rem;
+  color: var(--awa-text-muted);
+  margin: 0 0 8px;
+}
+
+.property-specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  padding-top: 10px;
+  border-top: 1px solid var(--awa-surface-border);
+}
+
+.property-spec {
+  font-family: var(--awa-font-mono);
+  font-size: 0.72rem;
+  color: var(--awa-text-muted);
+}
+
+.property-spec strong {
+  display: block;
+  color: var(--awa-text-primary);
+  font-size: 0.85rem;
+}
+
+/* ===== Amenities row on cards (rentals only, web .property-amenities) */
+.property-amenities__label {
+  font-size: 11px;
+  text-transform: uppercase;
+  color: var(--awa-text-muted);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  margin-bottom: 8px;
+}
+
+/* ===== Type badges (web .badge opacity 0.6 on property card) ===== */
+.type-badge {
+  display: inline-block;
+  font-family: var(--awa-font-mono);
+  font-size: 11px;
+  line-height: 1.4;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  color: #fff;
+}
+
+.type-badge--apartment {
+  background: var(--awa-badge-apartment);
+}
+
+.type-badge--building {
+  background: var(--awa-badge-building);
+  color: var(--awa-badge-dark-text);
+}
+
+.type-badge--business {
+  background: var(--awa-badge-business);
+  color: var(--awa-badge-dark-text);
+}
+
+.type-badge--land {
+  background: var(--awa-badge-land);
+}
+
+.type-badge--personal {
+  background: var(--awa-badge-personal);
+  color: var(--awa-badge-dark-text);
+}
+
+.type-badge--secondary {
+  background: var(--awa-badge-secondary);
+  color: #fff;
+}
+
+/* ===== Spec grid / detail tiles (web .property-card-details) ===== */
+.spec-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 10px;
+}
+
+.spec-tile {
+  background: var(--awa-surface);
+  border: 1px solid var(--awa-surface-border);
+  border-radius: var(--awa-radius-md);
+  padding: 10px 12px;
+  box-shadow: var(--awa-shadow-soft);
+}
+
+.spec-tile .spec-label {
+  font-size: 0.72rem;
+  color: var(--awa-text-muted);
+}
+
+.spec-tile .spec-value {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--awa-text-primary);
+}
+
+/* ===== Empty state (web .empty-state) ============================= */
+.empty-state {
+  border: 1.5px dashed rgba(13, 110, 253, 0.28);
+  border-radius: var(--awa-radius-lg);
+  background: var(--awa-surface-muted);
+  box-shadow: var(--awa-shadow-soft);
+  text-align: center;
+  padding: 48px 20px;
+  margin: 16px;
+}
+
+.empty-state ion-icon {
+  color: var(--awa-text-muted);
+}
+
+.empty-state h2 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--awa-text-primary);
+  margin: 12px 0 4px;
+}
+
+.empty-state p {
+  color: var(--awa-text-muted);
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+/* ===== Auth / account cards (web .signup-card / .card) =========== */
+.auth-card {
+  background: var(--awa-surface);
+  border: 1px solid var(--awa-surface-border);
+  border-radius: var(--awa-radius-lg);
+  box-shadow: var(--awa-shadow-card);
+  overflow: hidden;
+  margin: 0 0 16px;
+}
+
+.auth-card ion-item {
+  --background: transparent;
+  --border-color: var(--awa-border-light);
+}
+
+.awa-card {
+  background: var(--awa-surface);
+  border: 1px solid var(--awa-surface-border);
+  border-radius: var(--awa-radius-lg);
+  box-shadow: var(--awa-shadow-card);
+}
+
+/* ===== Profile stat badges (web .badge.text-bg-*) ================ */
+.stat-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 4px 14px;
+  border-radius: var(--awa-radius-pill);
+  white-space: nowrap;
+}
+
+.stat-badge--primary {
+  background: var(--awa-badge-apartment);
+  color: #fff;
+}
+
+.stat-badge--secondary {
+  background: var(--awa-badge-secondary);
+  color: #fff;
+}
+
+.stat-badge--info {
+  background: var(--awa-badge-personal);
+  color: var(--awa-badge-dark-text);
+}
+
+.stat-badge--warning {
+  background: var(--awa-badge-building);
+  color: var(--awa-badge-dark-text);
+}
+
+/* ===== Rating helpers (keep .rating-* stable) ===================== */
+.rating-row {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--awa-space-2);
+}
+
+.rating-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--awa-rating-gold);
+}
+
+.rating-base-star {
+  color: var(--awa-rating-base);
+}
+
+.rating-strong {
+  color: var(--awa-rating-strong);
+  font-weight: 700;
+}
+
+.rating-count {
+  color: var(--awa-rating-count);
+  font-size: 0.8rem;
+}
+
+.rating-empty {
+  color: var(--awa-rating-empty);
+}
+
+/* ===== PhotoGallery ============================================== */
+.photo-gallery {
+  width: 100%;
+}
+
+.photo-gallery__main {
+  position: relative;
+  width: 100%;
+  height: 320px;
+  background: var(--awa-image-bg);
+  border-radius: var(--awa-radius-lg);
+  overflow: hidden;
+  box-shadow: var(--awa-shadow-card);
+}
+
+.photo-gallery__main-img,
+.photo-gallery__thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.photo-gallery__main ion-img,
+.photo-gallery__thumb ion-img,
+.photo-gallery__thumb img {
+  width: 100%;
+  height: 100%;
+}
+
+.photo-gallery__main ion-img img,
+.photo-gallery__thumb ion-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo-gallery__nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--awa-text-primary);
+  box-shadow: var(--awa-shadow-soft);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  z-index: 5;
+  cursor: pointer;
+}
+
+.photo-gallery__nav:active {
+  transform: translateY(-50%) scale(0.92);
+  background: #ffffff;
+}
+
+.photo-gallery__nav--prev {
+  left: 12px;
+}
+
+.photo-gallery__nav--next {
+  right: 12px;
+}
+
+.photo-gallery__counter {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  background: rgba(15, 23, 42, 0.66);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: var(--awa-radius-pill);
+  z-index: 5;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.photo-gallery__thumbs {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.photo-gallery__thumb {
+  flex: 0 0 64px;
+  width: 64px;
+  height: 64px;
+  min-height: 64px;
+  padding: 0;
+  border: 1px solid var(--awa-surface-border);
+  border-radius: var(--awa-radius-md);
+  overflow: hidden;
+  cursor: pointer;
+  background: var(--awa-card-bg);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.photo-gallery__thumb--active {
+  border: 2px solid var(--ion-color-primary, #2563eb);
+  box-shadow: var(--awa-ring-brand);
+}
+
+.photo-gallery__fallback {
+  width: 100%;
+  height: 320px;
+  background: var(--awa-image-bg);
+  border-radius: var(--awa-radius-lg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--awa-text-muted);
+  font-size: 0.95rem;
+}
+
+/* =====================================================================
+   NEW UTILITY CLASS LIBRARY (2026 surface layer)
+   Page agents may use these directly in JSX — they are additive helpers.
+   ===================================================================== */
+
+/* ===== Page container & section helpers ========================== */
+.aa-page {
+  padding: var(--awa-space-4);
+}
+
+.aa-section {
+  margin-bottom: var(--awa-space-6);
+}
+
+.aa-section-title {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--awa-space-2);
+  margin: 0 0 var(--awa-space-4);
+  padding-bottom: var(--awa-space-2);
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--awa-text-primary);
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+.aa-section-title::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 44px;
+  height: 3px;
+  border-radius: var(--awa-radius-pill);
+  background: var(--awa-brand-gradient);
+}
+
+.aa-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: var(--awa-space-2);
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--awa-brand);
+}
+
+/* ===== Typography scale ========================================== */
+.aa-title {
+  font-size: 1.3rem;
+  font-weight: 800;
+  line-height: 1.18;
+  color: var(--awa-text-primary);
+  letter-spacing: -0.015em;
+  margin: 0;
+}
+
+.aa-subtitle {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--awa-text-primary);
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+.aa-body {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--awa-text-primary);
+  margin: 0;
+}
+
+.aa-caption {
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: 0.02em;
+  color: var(--awa-text-muted);
+  margin: 0;
+}
+
+.aa-gradient-text {
+  background: var(--awa-text-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.aa-mono {
+  font-family: var(--awa-font-mono);
+}
+
+/* ===== Generic white elevated card ================================ */
+.aa-card {
+  background: var(--awa-surface);
+  border: 1px solid var(--awa-surface-border);
+  border-radius: var(--awa-radius-lg);
+  box-shadow: var(--awa-shadow-card);
+  overflow: hidden;
+}
+
+.aa-card__body {
+  padding: var(--awa-space-4);
+}
+
+.aa-card--pressable {
+  transition: transform var(--awa-speed-fast) var(--awa-ease-out),
+    box-shadow var(--awa-speed-base) var(--awa-ease-out);
+}
+
+.aa-card--pressable:active {
+  transform: scale(0.99);
+}
+
+.aa-divider {
+  height: 1px;
+  background: var(--awa-surface-border);
+  border: none;
+  margin: var(--awa-space-4) 0;
+}
+
+/* ===== Pills, chips & dots ======================================= */
+.aa-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: var(--awa-radius-pill);
+  background: var(--awa-tint-primary);
+  color: var(--awa-brand);
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.aa-pill--muted {
+  background: var(--awa-surface-muted);
+  color: var(--awa-text-muted);
+}
+
+.aa-pill--strong {
+  background: var(--awa-brand-gradient);
+  color: #ffffff;
+}
+
+.aa-pill--success {
+  background: rgba(25, 135, 84, 0.1);
+  color: #198754;
+}
+
+.aa-pill--warning {
+  background: rgba(255, 193, 7, 0.16);
+  color: var(--awa-text-dark);
+}
+
+.aa-pill--danger {
+  background: rgba(239, 68, 68, 0.1);
+  color: #dc2626;
+}
+
+.aa-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 6px 14px;
+  border: 1px solid var(--awa-surface-border);
+  border-radius: var(--awa-radius-pill);
+  background: var(--awa-surface);
+  color: var(--awa-text-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color var(--awa-speed-fast) ease,
+    color var(--awa-speed-fast) ease, background var(--awa-speed-fast) ease;
+}
+
+.aa-chip--active,
+.aa-chip:active {
+  border-color: var(--awa-brand);
+  color: var(--awa-brand);
+  background: var(--awa-tint-primary);
+}
+
+.aa-dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--awa-brand);
+}
+
+.aa-dot--success { background: #198754; }
+.aa-dot--warning { background: #ffc107; }
+.aa-dot--danger { background: #ef4444; }
+.aa-dot--info { background: #0dcaf0; }
+.aa-dot--muted { background: #adb5bd; }
+
+/* ===== Gradients & pressable surfaces ============================= */
+.aa-brand-bg {
+  background: var(--awa-brand-gradient);
+}
+
+.aa-tint {
+  background: var(--awa-tint-primary);
+}
+
+.aa-round-lg { border-radius: var(--awa-radius-lg); }
+.aa-round-md { border-radius: var(--awa-radius-md); }
+.aa-round-pill { border-radius: var(--awa-radius-pill); }
+
+/* ===== Skeleton shimmer =========================================== */
+.aa-skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--awa-skeleton-bg);
+  border-radius: var(--awa-radius-md);
+}
+
+.aa-skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--awa-skeleton-shine) 50%,
+    transparent
+  );
+  animation: aa-shimmer 1.4s infinite;
+}
+
+.aa-skeleton-block {
+  display: block;
+}
+
+.aa-skeleton-line {
+  height: 14px;
+  width: 100%;
+  border-radius: var(--awa-radius-pill);
+}
+
+.aa-skeleton-title {
+  height: 20px;
+  width: 60%;
+  border-radius: var(--awa-radius-pill);
+}
+
+.aa-skeleton-thumb {
+  height: 200px;
+  border-radius: var(--awa-radius-lg);
+}
+
+.aa-skeleton-circle {
+  border-radius: 50%;
+}
+
+@keyframes aa-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aa-skeleton::after {
+    animation: none;
+  }
+}
+
+/* ===== Grid helper ================================================ */
+.aa-grid {
+  display: grid;
+  gap: var(--awa-space-4);
+}
+
+.aa-grid--2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+/* ===== Safe-area helpers for custom scroll containers ============= */
+.aa-safe-top {
+  padding-top: var(--awa-safe-top);
+}
+
+.aa-safe-bottom {
+  padding-bottom: var(--awa-safe-bottom);
+}
+/* ===== Tap feedback ================================================ */
+.awa-tap {
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.awa-tap:active {
+  transform: scale(0.985);
+}
+.awa-tap:focus-visible {
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
+  border-radius: 14px;
+}

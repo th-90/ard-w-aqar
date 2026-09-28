@@ -1,0 +1,17 @@
+h1 {
+  color: var(--brand-primary);
+}
+
+.verify-email-card {
+  max-width: 500px;
+}
+
+.verify-email-back a {
+  color: var(--brand-primary);
+  text-decoration: none;
+  transition: opacity 0.2s;
+}
+
+.verify-email-back a:hover {
+  opacity: 0.75;
+}
