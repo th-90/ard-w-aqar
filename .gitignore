@@ -1,0 +1,9 @@
+# Dependency installs and build output. These were previously tracked in
+# frontend/ionic-react/ because no ignore file covered that directory.
+# Trailing slash on the directory names so they can never match a legitimately
+# named file (e.g. a real `dist` source file).
+node_modules/
+dist/
+
+# TypeScript incremental build state, emitted next to its tsconfig.
+*.tsbuildinfo
