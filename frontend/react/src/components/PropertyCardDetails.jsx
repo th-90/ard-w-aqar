@@ -21,6 +21,7 @@ import PropertyMap from "./PropertyMap";
 import RentalReservationModal from "./RentalReservationModal";
 import RatingDisplay from "./RatingDisplay";
 import ReviewsListModal from "./ReviewsListModal";
+import { useAuth } from "../contexts/AuthContext";
 
 // Map icon names from config to actual components
 const ICON_MAP = {
@@ -37,6 +38,7 @@ const ICON_MAP = {
 
 function PropertyCardDetails({ property, onClose, booking }) {
   var prop = property || {}
+  const { user: currentUser } = useAuth()
 
   // =========================================
   // Photo gallery state
@@ -226,7 +228,6 @@ function PropertyCardDetails({ property, onClose, booking }) {
   }
 
   function isOwner() {
-    const currentUser = JSON.parse(localStorage.getItem("auth_user") || "{}");
     return currentUser.id === prop.user_id;
   }
 

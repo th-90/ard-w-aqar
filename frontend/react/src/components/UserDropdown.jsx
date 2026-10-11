@@ -7,6 +7,7 @@ import {
     FaSignOutAlt,
     FaChevronDown,
 } from "react-icons/fa";
+import { useAuth } from "../contexts/AuthContext";
 
 function UserDropdown({ user, onLogout }) {
     const [open, setOpen] = useState(false);
@@ -14,9 +15,10 @@ function UserDropdown({ user, onLogout }) {
     const navigate = useNavigate();
 
     // =========================================
-    // Read user data from localStorage
+    // Read user data from auth context (prop wins if provided)
     // =========================================
-    const currentUser = user || JSON.parse(localStorage.getItem("auth_user") || "{}");
+    const { user: contextUser } = useAuth();
+    const currentUser = user || contextUser;
 
     const displayName = currentUser.first_name || "User";
     const lastName = currentUser.last_name || "User";

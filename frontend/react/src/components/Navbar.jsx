@@ -1,10 +1,12 @@
 import { NavLink, useLocation } from "react-router-dom"
 import UserDropdown from "./UserDropdown"
 import { useEffect, useRef, useState } from "react"
+import { useAuth } from "../contexts/AuthContext"
 
 function Navbar({ isAuthenticated = false, onLogout }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const { pathname } = useLocation()
+  const { user } = useAuth()
 
   const navRef = useRef(null)
 
@@ -240,9 +242,8 @@ function Navbar({ isAuthenticated = false, onLogout }) {
                 </li>
 
                 {/* Mobile-only: profile links inside hamburger menu */}
-                {/* Get user data from localStorage for dynamic link */}
+                {/* Get user data from auth context for dynamic link */}
                 {(() => {
-                  const user = JSON.parse(localStorage.getItem("auth_user") || "{}");
                   if (!user.has_listings) return null;
                   return (
                     <li className="nav-item d-lg-none">

@@ -9,9 +9,11 @@ import ProfilePictureLightbox from "../components/ProfilePictureLightbox";
 import { getUserProfile, getUserListings } from "../services/userService";
 import RatingDisplay from "../components/RatingDisplay";
 import ReviewsListModal from "../components/ReviewsListModal";
+import { useAuth } from "../contexts/AuthContext";
 
 function PublicProfilePage({ isAuthenticated, favouriteIds, onToggleFavourite }) {
     const { id } = useParams();
+    const { user: currentUser } = useAuth();
 
     const [profile, setProfile] = useState(null);
     const [listings, setListings] = useState([]);
@@ -130,7 +132,6 @@ function PublicProfilePage({ isAuthenticated, favouriteIds, onToggleFavourite })
     // Error states
     // =========================================
     if (error === "not_found") {
-        const currentUser = JSON.parse(localStorage.getItem("auth_user") || "{}");
         const isOwnProfile = currentUser.id && String(currentUser.id) === String(id);
         return (
             <div className="container py-5">

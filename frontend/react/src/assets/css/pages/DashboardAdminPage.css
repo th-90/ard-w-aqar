@@ -91,6 +91,21 @@
   font-weight: 700;
 }
 
+.admin-role-badge.pending {
+  background: var(--msg-loading-bg);
+  color: var(--brand-secondary);
+}
+
+.admin-role-badge.approved {
+  background: var(--success-bg);
+  color: var(--msg-success-color);
+}
+
+.admin-role-badge.rejected {
+  background: rgba(220, 53, 69, 0.15);
+  color: rgb(176, 42, 55);
+}
+
 .admin-impersonate-btn {
   padding: 6px 16px;
   border: 1px solid var(--brand-primary);

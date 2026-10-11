@@ -5,7 +5,7 @@ import FilterButtons from "../components/FilterButtons"
 import SearchInput from "../components/SearchInput"
 import { getLatestSales, getSales } from "../services/saleService"
 import { getPersonalRentals, getBusinessRentals } from "../services/rentService"
-import { getUser } from "../services/authService"
+import { useAuth } from "../contexts/AuthContext"
 import "../assets/css/pages/HomePage.css"
 
 function HomePage({ properties: initialProperties = [], isAuthenticated, favouriteIds = [], onToggleFavourite }) {
@@ -17,7 +17,7 @@ function HomePage({ properties: initialProperties = [], isAuthenticated, favouri
 
   const location = useLocation()
 
-  const currentUser = getUser()
+  const { user: currentUser } = useAuth()
   const roleSlug =
     typeof currentUser.role === "object" && currentUser.role !== null
       ? currentUser.role.slug

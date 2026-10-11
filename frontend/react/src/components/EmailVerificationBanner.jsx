@@ -1,16 +1,17 @@
 import { useCallback, useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 import { requestEmailVerificationLink, refreshCurrentUser } from "../services/authService"
+import { useAuth } from "../contexts/AuthContext"
 import "../assets/css/EmailVerificationBanner.css"
 
 const DISMISS_KEY = "email_verification_banner_dismissed_for"
 
 function EmailVerificationBanner({ user }) {
   const email = user?.email || ""
+  const { setUser } = useAuth()
 
-  // `null` means "not known yet". The layout reads auth_user outside React
-  // state, so a refresh here would not re-render the parent — the banner
-  // therefore tracks its own copy of the verification flag.
+  // The banner tracks its own copy of the verification flag so it can react
+  // to a refresh without depending on the parent re-rendering.
   const [verified, setVerified] = useState(
     typeof user?.email_verified === "boolean" ? user.email_verified : null
   )
@@ -24,6 +25,9 @@ function EmailVerificationBanner({ user }) {
   const syncVerificationState = useCallback(async () => {
     try {
       const fresh = await refreshCurrentUser()
+      // Push the refreshed user into the auth context so the rest of the app
+      // (e.g. the dashboard layout) sees the new verification flag too.
+      setUser(fresh)
       const isVerified = Boolean(fresh?.email_verified)
       setVerified(isVerified)
 
@@ -37,7 +41,7 @@ function EmailVerificationBanner({ user }) {
       setError(err.response?.data?.message || "Unable to refresh your profile.")
       return verified
     }
-  }, [email, verified])
+  }, [email, verified, setUser])
 
   useEffect(() => {
     if (!email || verified !== null) {

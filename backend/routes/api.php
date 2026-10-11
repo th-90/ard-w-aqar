@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BookingController;
 use App\Http\Controllers\Api\EmailVerificationController;
 use App\Http\Controllers\Api\FavouriteController;
+use App\Http\Controllers\Api\HostVerificationController;
 use App\Http\Controllers\Api\PasswordResetController;
 use App\Http\Controllers\Api\ProfilePictureController;
 use App\Http\Controllers\Api\PropertyPhotoController;
@@ -109,8 +110,15 @@ Route::middleware(['auth:api', 'throttle:300,1'])->group(function () {
         ->middleware('throttle:email-verification');
 
     // Self-service role toggle (user <-> host). Hosts with live listings
-    // cannot switch back until those listings are managed/removed.
+    // cannot switch back until those listings are managed/removed. Switching
+    // user -> host requires an admin-approved host verification.
     Route::post('/auth/role/toggle', [AuthController::class, 'toggleRole']);
+
+    // =========================================
+    // Host verification routes
+    // =========================================
+    Route::get('/host-verification', [HostVerificationController::class, 'show']);
+    Route::post('/host-verification', [HostVerificationController::class, 'store']);
 
     // Link / unlink a provider on the account that is already signed in. This
     // is the only path by which an existing password account gains a provider:
@@ -209,5 +217,10 @@ Route::middleware(['auth:api', 'throttle:300,1'])->group(function () {
         Route::post('/admin/impersonate/{userId}', [AuthController::class, 'impersonate']);
         Route::put('/admin/users/{userId}/role', [AuthController::class, 'updateUserRole']);
         Route::delete('/admin/users/{userId}', [AuthController::class, 'deleteUser']);
+
+        // Host verification review (approve/reject restricted to admin/super_admin)
+        Route::get('/admin/host-verifications', [HostVerificationController::class, 'index']);
+        Route::post('/admin/host-verifications/{id}/approve', [HostVerificationController::class, 'approve']);
+        Route::post('/admin/host-verifications/{id}/reject', [HostVerificationController::class, 'reject']);
     });
 });

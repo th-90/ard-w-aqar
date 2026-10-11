@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import StatCard from "../components/StatCard";
 import { getFavourites } from "../services/propertyFavourite";
 import { getDashboard } from "../services/dashboardService";
+import { useAuth } from "../contexts/AuthContext";
 import "../assets/css/pages/DashboardPage.css";
 
 function DashboardPage() {
@@ -18,7 +19,7 @@ function DashboardPage() {
   });
   const [loading, setLoading] = useState(true);
 
-  const currentUser = JSON.parse(localStorage.getItem("auth_user") || "{}");
+  const { user: currentUser } = useAuth();
 
   useEffect(() => {
     async function loadDashboardData() {

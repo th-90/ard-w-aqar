@@ -7,6 +7,7 @@ import "bootstrap/dist/js/bootstrap.bundle.min.js"
 import "./assets/css/index.css"
 
 import App from './App.jsx'
+import { AuthProvider } from './contexts/AuthContext.jsx'
 
 const hostname = window.location.hostname.toLowerCase().replace(/^\[|\]$/g, '')
 const isLocalHost = hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1'
@@ -19,7 +20,9 @@ if (import.meta.env.PROD && !isDevelopmentBuild && window.location.protocol !== 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
-      <App />
+      <AuthProvider>
+        <App />
+      </AuthProvider>
     </BrowserRouter>
   </StrictMode>
 )

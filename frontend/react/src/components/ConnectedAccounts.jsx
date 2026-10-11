@@ -63,13 +63,10 @@ export default function ConnectedAccounts({ user, onUserChange }) {
 
                 // Keep the cached account honest, so other parts of the app do
                 // not keep offering to disconnect something already gone.
+                // onUserChange (setUser) writes localStorage and the context.
                 const next = Array.isArray(user?.linked_providers)
                     ? user.linked_providers.filter(p => p !== slug)
                     : [];
-                localStorage.setItem(
-                    "auth_user",
-                    JSON.stringify({ ...user, linked_providers: next })
-                );
                 onUserChange?.({ ...user, linked_providers: next });
 
                 setNotice(`Disconnected ${labelFor(slug, offered)}.`);

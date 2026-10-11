@@ -36,6 +36,7 @@ import DashboardHostBookingsPage from "./pages/DashboardHostBookingsPage"
 import { getFavourites } from "./services/propertyFavourite"
 import { logout } from "./services/authService"
 import { getToken } from "./api/axiosClient"
+import { useAuth } from "./contexts/AuthContext"
 
 function ScrollToTop() {
   const { pathname, hash, key } = useLocation()
@@ -56,6 +57,7 @@ function App() {
   const [favouriteIds, setFavouriteIds] = useState({ sale: [], rent_personal: [], rent_business: [] })
   const [loading, setLoading] = useState(true)
   const navigate = useNavigate()
+  const { refreshUser, clearUser } = useAuth()
 
   const fetchFavourites = async () => {
     try {
@@ -78,6 +80,9 @@ function App() {
 
   function handleLogin() {
     setIsAuthenticated(true)
+    // login()/exchangeSocialCode() wrote the user to localStorage; pull it
+    // into the auth context so consumers see the new user immediately.
+    refreshUser()
     fetchFavourites()
   }
 
@@ -88,6 +93,7 @@ function App() {
 
     // 2. Immediately clear local state for instant UX
     setIsAuthenticated(false)
+    clearUser()
     setFavouriteIds({ sale: [], rent_personal: [], rent_business: [] })
 
     // 3. Navigate to /login, replacing the current history entry

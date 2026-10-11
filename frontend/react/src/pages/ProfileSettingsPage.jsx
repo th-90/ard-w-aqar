@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { FaUserCircle, FaUpload, FaTrash } from "react-icons/fa";
 import PageHeader from "../components/PageHeader";
@@ -12,15 +12,18 @@ import {
 } from "../services/userService";
 import { toggleRole } from "../services/authService";
 import {
+    getHostVerification,
+    submitHostVerification,
+} from "../services/hostVerificationService";
+import { useAuth } from "../contexts/AuthContext";
+import {
     PROFILE_IMAGE_ACCEPT,
     validateImageFiles,
 } from "../services/imageValidation";
 
 function ProfileSettingsPage() {
-    // Load current user from localStorage
-    const [currentUser, setCurrentUser] = useState(() =>
-        JSON.parse(localStorage.getItem("auth_user") || "{}")
-    );
+    // Current user from auth context — updates propagate app-wide instantly.
+    const { user: currentUser, setUser } = useAuth();
 
     const roleSlug =
         typeof currentUser.role === "object" && currentUser.role !== null
@@ -50,7 +53,39 @@ function ProfileSettingsPage() {
     const [roleMessage, setRoleMessage] = useState("");
     const [roleError, setRoleError] = useState("");
 
+    // Host verification state
+    const [verification, setVerification] = useState(null);
+    const [verificationLoading, setVerificationLoading] = useState(true);
+    const [verificationLoadError, setVerificationLoadError] = useState(false);
+    const [showVerificationForm, setShowVerificationForm] = useState(false);
+    const [verificationForm, setVerificationForm] = useState({
+        national_id: "",
+        address: "",
+        statement: "",
+    });
+    const [verificationSubmitting, setVerificationSubmitting] = useState(false);
+    const [verificationError, setVerificationError] = useState("");
+
     const fileInputRef = useRef(null);
+
+    // Load the user's current host verification status once.
+    useEffect(() => {
+        let active = true;
+        (async () => {
+            try {
+                const data = await getHostVerification();
+                if (active) setVerification(data.data);
+            } catch (err) {
+                console.error("Failed to load host verification:", err);
+                if (active) setVerificationLoadError(true);
+            } finally {
+                if (active) setVerificationLoading(false);
+            }
+        })();
+        return () => {
+            active = false;
+        };
+    }, []);
 
     // =========================================
     // Handlers — form
@@ -75,10 +110,9 @@ function ProfileSettingsPage() {
         try {
             const response = await updateMyProfile(formData);
 
-            // Update localStorage with new user data
+            // setUser writes localStorage and updates the auth context
             const updatedUser = response.data;
-            localStorage.setItem("auth_user", JSON.stringify(updatedUser));
-            setCurrentUser(updatedUser);
+            setUser(updatedUser);
 
             setSuccess("Profile updated successfully!");
 
@@ -126,7 +160,7 @@ function ProfileSettingsPage() {
             const response = await toggleRole();
 
             const updatedUser = response.data;
-            setCurrentUser(updatedUser);
+            setUser(updatedUser);
 
             setRoleMessage(response.message || "Account type updated successfully.");
         } catch (err) {
@@ -136,6 +170,35 @@ function ProfileSettingsPage() {
             );
         } finally {
             setRoleLoading(false);
+        }
+    }
+
+    // =========================================
+    // Handlers — host verification
+    // =========================================
+    function handleVerificationChange(e) {
+        const { name, value } = e.target;
+        setVerificationForm((prev) => ({ ...prev, [name]: value }));
+    }
+
+    async function handleVerificationSubmit(e) {
+        e.preventDefault();
+        setVerificationSubmitting(true);
+        setVerificationError("");
+
+        try {
+            const response = await submitHostVerification(verificationForm);
+            setVerification(response.data);
+            setShowVerificationForm(false);
+            setVerificationForm({ national_id: "", address: "", statement: "" });
+            setRoleMessage(response.message || "Verification submitted.");
+        } catch (err) {
+            console.error("Failed to submit host verification:", err);
+            setVerificationError(
+                err.response?.data?.message || "Failed to submit verification."
+            );
+        } finally {
+            setVerificationSubmitting(false);
         }
     }
 
@@ -168,8 +231,7 @@ function ProfileSettingsPage() {
             const response = await uploadProfilePicture(file);
 
             const updatedUser = response.data;
-            localStorage.setItem("auth_user", JSON.stringify(updatedUser));
-            setCurrentUser(updatedUser);
+            setUser(updatedUser);
 
             setSuccess("Profile picture updated!");
             setTimeout(() => setSuccess(""), 3000);
@@ -197,8 +259,7 @@ function ProfileSettingsPage() {
             const response = await deleteProfilePicture();
 
             const updatedUser = response.data;
-            localStorage.setItem("auth_user", JSON.stringify(updatedUser));
-            setCurrentUser(updatedUser);
+            setUser(updatedUser);
 
             setSuccess("Profile picture removed.");
             setTimeout(() => setSuccess(""), 3000);
@@ -459,33 +520,166 @@ function ProfileSettingsPage() {
             <div className="card border-0 shadow-sm dashboard-card mb-4">
                 <div className="card-body p-4">
                     <h5 className="mb-3">Host Account</h5>
-                    <p className="text-muted mb-3">
-                        {isHost
-                            ? "You are a host. You can list and manage your own properties from the Host Dashboard."
-                            : "Switch to a host account to list and manage your own properties."}
-                    </p>
 
                     <AlertMessage message={roleMessage} type="success" />
                     <AlertMessage message={roleError} type="error" />
 
-                    <button
-                        type="button"
-                        className={isHost ? "btn btn-outline-secondary" : "btn btn-primary"}
-                        onClick={handleToggleRole}
-                        disabled={roleLoading}
-                    >
-                        {roleLoading
-                            ? "Updating..."
-                            : isHost
-                                ? "Switch back to regular user"
-                                : "Switch to host account"}
-                    </button>
+                    {isHost ? (
+                        <>
+                            <p className="text-muted mb-3">
+                                You are a host. You can list and manage your own properties
+                                from the Host Dashboard.
+                            </p>
+                            <button
+                                type="button"
+                                className="btn btn-outline-secondary"
+                                onClick={handleToggleRole}
+                                disabled={roleLoading}
+                            >
+                                {roleLoading ? "Updating..." : "Switch back to regular user"}
+                            </button>
+                            <small className="d-block text-muted mt-2">
+                                You must remove all your listings before switching back to a
+                                regular user account.
+                            </small>
+                        </>
+                    ) : verificationLoading ? (
+                        <p className="text-muted mb-0">Checking verification status...</p>
+                    ) : verificationLoadError ? (
+                        <p className="text-danger mb-0">
+                            Could not load your verification status. Please refresh the page
+                            and try again.
+                        </p>
+                    ) : verification?.status === "pending" ? (
+                        <>
+                            <p className="text-muted mb-3">
+                                Your host verification is pending admin approval. You will be
+                                able to switch to a host account once it is approved.
+                            </p>
+                            <button type="button" className="btn btn-secondary" disabled>
+                                Verification pending
+                            </button>
+                        </>
+                    ) : verification?.status === "rejected" ? (
+                        <>
+                            <p className="text-muted mb-2">Your host verification was rejected.</p>
+                            <div className="alert alert-danger py-2">
+                                <strong>Reason:</strong> {verification.rejection_reason}
+                            </div>
+                            {!showVerificationForm && (
+                                <button
+                                    type="button"
+                                    className="btn btn-primary"
+                                    onClick={() => setShowVerificationForm(true)}
+                                >
+                                    Resubmit verification
+                                </button>
+                            )}
+                        </>
+                    ) : verification?.status === "approved" ? (
+                        <>
+                            <p className="text-muted mb-3">
+                                Your host verification is approved. Switch to a host account to
+                                list and manage your own properties.
+                            </p>
+                            <button
+                                type="button"
+                                className="btn btn-primary"
+                                onClick={handleToggleRole}
+                                disabled={roleLoading}
+                            >
+                                {roleLoading ? "Updating..." : "Switch to host account"}
+                            </button>
+                        </>
+                    ) : (
+                        <>
+                            <p className="text-muted mb-3">
+                                To list and manage your own properties, verify your identity
+                                first. An admin will review your request.
+                            </p>
+                            {!showVerificationForm && (
+                                <button
+                                    type="button"
+                                    className="btn btn-primary"
+                                    onClick={() => setShowVerificationForm(true)}
+                                >
+                                    Verify to become a host
+                                </button>
+                            )}
+                        </>
+                    )}
 
-                    {isHost && (
-                        <small className="d-block text-muted mt-2">
-                            You must remove all your listings before switching back to a
-                            regular user account.
-                        </small>
+                    {/* Verification form */}
+                    {!isHost && showVerificationForm && (
+                        <form onSubmit={handleVerificationSubmit} className="mt-3 border-top pt-3">
+                            <AlertMessage message={verificationError} type="error" />
+
+                            <div className="mb-3">
+                                <label className="form-label" htmlFor="national_id">
+                                    National ID number
+                                </label>
+                                <input
+                                    id="national_id"
+                                    name="national_id"
+                                    type="text"
+                                    className="form-control"
+                                    value={verificationForm.national_id}
+                                    onChange={handleVerificationChange}
+                                    required
+                                />
+                            </div>
+
+                            <div className="mb-3">
+                                <label className="form-label" htmlFor="address">
+                                    Residential address
+                                </label>
+                                <input
+                                    id="address"
+                                    name="address"
+                                    type="text"
+                                    className="form-control"
+                                    value={verificationForm.address}
+                                    onChange={handleVerificationChange}
+                                    required
+                                />
+                            </div>
+
+                            <div className="mb-3">
+                                <label className="form-label" htmlFor="statement">
+                                    What do you plan to list?
+                                </label>
+                                <textarea
+                                    id="statement"
+                                    name="statement"
+                                    className="form-control"
+                                    rows={3}
+                                    value={verificationForm.statement}
+                                    onChange={handleVerificationChange}
+                                    required
+                                />
+                            </div>
+
+                            <div className="d-flex gap-2">
+                                <button
+                                    type="submit"
+                                    className="btn btn-primary"
+                                    disabled={verificationSubmitting}
+                                >
+                                    {verificationSubmitting ? "Submitting..." : "Submit verification"}
+                                </button>
+                                <button
+                                    type="button"
+                                    className="btn btn-outline-secondary"
+                                    onClick={() => {
+                                        setShowVerificationForm(false);
+                                        setVerificationError("");
+                                    }}
+                                    disabled={verificationSubmitting}
+                                >
+                                    Cancel
+                                </button>
+                            </div>
+                        </form>
                     )}
                 </div>
             </div>
@@ -494,7 +688,7 @@ function ProfileSettingsPage() {
           only thing that can offer to create one. */}
             <SetPasswordPrompt user={currentUser} />
 
-            <ConnectedAccounts user={currentUser} onUserChange={setCurrentUser} />
+            <ConnectedAccounts user={currentUser} onUserChange={setUser} />
 
             {/* =========================================
           Password Section (placeholder)

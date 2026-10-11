@@ -41,6 +41,14 @@ class RolePermissionSeeder extends Seeder
         $usersDelete = Permission::updateOrCreate(['slug' => 'users.delete'], ['name' => 'Delete Users']);
         $usersImpersonateAdmin = Permission::updateOrCreate(['slug' => 'users.impersonate_admin'], ['name' => 'Impersonate Admins']);
 
+        // Host verification — viewing applicant PII (national ID). Deliberately
+        // NOT granted to support: they can list requests but have no ability to
+        // approve/reject, so the PII serves no function for them.
+        $hostVerificationsViewPii = Permission::updateOrCreate(
+            ['slug' => 'host_verifications.view_pii'],
+            ['name' => 'View Host Verification PII']
+        );
+
         /*
         |--------------------------------------------------------------------------
         | Roles
@@ -75,6 +83,7 @@ class RolePermissionSeeder extends Seeder
             $usersEditRole->id,
             $usersDelete->id,
             $usersImpersonateAdmin->id,
+            $hostVerificationsViewPii->id,
         ]);
 
         /*
@@ -97,6 +106,7 @@ class RolePermissionSeeder extends Seeder
             $rentBusinessUpdate->id,
             $rentBusinessDelete->id,
             $usersEditRole->id,
+            $hostVerificationsViewPii->id,
             // NOTE: no users.delete, no users.impersonate_admin
         ]);
 

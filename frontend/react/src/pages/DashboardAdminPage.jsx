@@ -7,7 +7,13 @@ import {
   updateUserRole,
   deleteUser,
 } from "../services/adminService";
+import {
+  getHostVerifications,
+  approveHostVerification,
+  rejectHostVerification,
+} from "../services/hostVerificationService";
 import { getToken } from "../api/axiosClient";
+import { useAuth } from "../contexts/AuthContext";
 import "../assets/css/pages/DashboardAdminPage.css";
 
 function DashboardAdminPage() {
@@ -16,8 +22,8 @@ function DashboardAdminPage() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  // Current user (from localStorage)
-  const currentUser = JSON.parse(localStorage.getItem("auth_user") || "{}");
+  // Current user (from auth context)
+  const { user: currentUser, setUser } = useAuth();
   const currentRole = currentUser.role || "user";
 
   const roleRank = {
@@ -29,6 +35,9 @@ function DashboardAdminPage() {
 
   const currentRank = roleRank[currentRole] || 0;
 
+  // Only admin/super_admin may approve or reject (mirrors the backend gate).
+  const canReviewVerifications = ["admin", "super_admin"].includes(currentRole);
+
   // Modal states
   const [editingUser, setEditingUser] = useState(null);
   const [newRole, setNewRole] = useState("");
@@ -39,10 +48,20 @@ function DashboardAdminPage() {
   const [deleteError, setDeleteError] = useState("");
   const [deleteLoading, setDeleteLoading] = useState(false);
 
+  // Host verification states
+  const [verifications, setVerifications] = useState([]);
+  const [verificationsLoading, setVerificationsLoading] = useState(true);
+  const [verificationsError, setVerificationsError] = useState("");
+  const [verificationActionId, setVerificationActionId] = useState(null);
+  const [rejectingVerification, setRejectingVerification] = useState(null);
+  const [rejectReason, setRejectReason] = useState("");
+  const [rejectError, setRejectError] = useState("");
+
   const navigate = useNavigate();
 
   useEffect(() => {
     loadUsers();
+    loadVerifications();
   }, []);
 
   async function loadUsers() {
@@ -56,6 +75,70 @@ function DashboardAdminPage() {
       setError("Unauthorized: You are not an admin.");
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function loadVerifications() {
+    setVerificationsLoading(true);
+    setVerificationsError("");
+    try {
+      const data = await getHostVerifications();
+      setVerifications(data.data || data);
+    } catch (err) {
+      console.error("Failed to load host verifications:", err);
+      setVerificationsError("Failed to load host verification requests.");
+    } finally {
+      setVerificationsLoading(false);
+    }
+  }
+
+  async function handleApproveVerification(id) {
+    setVerificationActionId(id);
+    setSuccess("");
+    setVerificationsError("");
+    try {
+      const response = await approveHostVerification(id);
+      setSuccess(response.message || "Verification approved.");
+      await loadVerifications();
+    } catch (err) {
+      console.error("Failed to approve verification:", err);
+      setVerificationsError(
+        err.response?.data?.message || "Failed to approve verification."
+      );
+    } finally {
+      setVerificationActionId(null);
+    }
+  }
+
+  function handleRejectClick(verification) {
+    setRejectingVerification(verification);
+    setRejectReason("");
+    setRejectError("");
+  }
+
+  async function handleConfirmReject() {
+    if (!rejectReason.trim()) {
+      setRejectError("A reason is required.");
+      return;
+    }
+    setVerificationActionId(rejectingVerification.id);
+    setRejectError("");
+    try {
+      const response = await rejectHostVerification(
+        rejectingVerification.id,
+        rejectReason.trim()
+      );
+      setSuccess(response.message || "Verification rejected.");
+      setRejectingVerification(null);
+      setRejectReason("");
+      await loadVerifications();
+    } catch (err) {
+      console.error("Failed to reject verification:", err);
+      setRejectError(
+        err.response?.data?.message || "Failed to reject verification."
+      );
+    } finally {
+      setVerificationActionId(null);
     }
   }
 
@@ -113,6 +196,7 @@ function DashboardAdminPage() {
 
       localStorage.setItem("auth_token", data.token);
       localStorage.setItem("auth_user", JSON.stringify(data.user));
+      setUser(data.user);
 
       navigate("/dashboard");
     } catch (err) {
@@ -262,6 +346,170 @@ function DashboardAdminPage() {
             </li>
           ))}
         </ul>
+      )}
+
+      {/* ======================== Host Verification Requests ======================== */}
+      <div className="mt-5">
+        <h3 className="mb-3">Host Verification Requests</h3>
+
+        {verificationsError && (
+          <div className="admin-error">{verificationsError}</div>
+        )}
+
+        {verificationsLoading ? (
+          <div className="admin-loading">
+            <div className="spinner-border text-primary" role="status">
+              <span className="visually-hidden">Loading...</span>
+            </div>
+            <p className="mt-3">Loading verification requests...</p>
+          </div>
+        ) : verifications.length === 0 ? (
+          <div className="admin-empty-state">No verification requests.</div>
+        ) : (
+          <ul className="list-group admin-user-list">
+            {verifications.map((v) => (
+              <li key={v.id} className="list-group-item">
+                <div className="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                  <div className="admin-user-info">
+                    <div className="admin-user-avatar">
+                      {v.user?.first_name?.charAt(0) || "U"}
+                    </div>
+                    <div className="admin-user-details">
+                      <div className="admin-user-name">
+                        {v.user?.first_name} {v.user?.last_name}
+                      </div>
+                      <div className="admin-user-email">{v.user?.email}</div>
+                    </div>
+                  </div>
+
+                  <div className="d-flex align-items-center gap-2">
+                    <span className={`admin-role-badge ${v.status}`}>
+                      {v.status.replace(/\b\w/g, (c) => c.toUpperCase())}
+                    </span>
+
+                    {v.status === "pending" && canReviewVerifications && (
+                      <>
+                        <button
+                          onClick={() => handleApproveVerification(v.id)}
+                          className="btn btn-outline-success btn-sm"
+                          disabled={verificationActionId === v.id}
+                        >
+                          {verificationActionId === v.id ? "..." : "Approve"}
+                        </button>
+                        <button
+                          onClick={() => handleRejectClick(v)}
+                          className="btn btn-outline-danger btn-sm"
+                          disabled={verificationActionId === v.id}
+                        >
+                          Reject
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </div>
+
+                <div className="mt-2 small text-muted">
+                  {v.national_id && (
+                    <div>
+                      <strong>National ID:</strong> {v.national_id}
+                    </div>
+                  )}
+                  <div>
+                    <strong>Address:</strong> {v.address}
+                  </div>
+                  <div>
+                    <strong>Statement:</strong> {v.statement}
+                  </div>
+                  {v.status === "rejected" && v.rejection_reason && (
+                    <div className="text-danger">
+                      <strong>Rejection reason:</strong> {v.rejection_reason}
+                    </div>
+                  )}
+                  <div>
+                    <strong>Submitted:</strong>{" "}
+                    {v.created_at
+                      ? new Date(v.created_at).toLocaleString()
+                      : "—"}
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      {/* ======================== Reject Verification Modal ======================== */}
+      {rejectingVerification && (
+        <div
+          style={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: "rgba(0, 0, 0, 0.5)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            zIndex: 1000,
+          }}
+        >
+          <div
+            style={{
+              backgroundColor: "white",
+              borderRadius: "12px",
+              padding: "24px",
+              width: "400px",
+              maxWidth: "90%",
+              boxShadow: "0 4px 16px rgba(0, 0, 0, 0.2)",
+            }}
+          >
+            <h3 style={{ marginBottom: "16px", color: "#212529" }}>
+              Reject Verification
+            </h3>
+            <p style={{ color: "#6c757d", marginBottom: "20px" }}>
+              {rejectingVerification.user?.first_name}{" "}
+              {rejectingVerification.user?.last_name} (
+              {rejectingVerification.user?.email})
+            </p>
+
+            <div className="mb-3">
+              <label className="form-label" style={{ fontWeight: "600" }}>
+                Reason
+              </label>
+              <textarea
+                className="form-control"
+                rows={3}
+                value={rejectReason}
+                onChange={(e) => setRejectReason(e.target.value)}
+                placeholder="Explain why this verification is being rejected."
+              />
+            </div>
+
+            {rejectError && (
+              <div className="alert alert-danger py-2">{rejectError}</div>
+            )}
+
+            <div className="d-flex justify-content-end gap-2">
+              <button
+                className="btn btn-outline-secondary"
+                onClick={() => setRejectingVerification(null)}
+                disabled={verificationActionId === rejectingVerification.id}
+              >
+                Cancel
+              </button>
+              <button
+                className="btn btn-danger"
+                onClick={handleConfirmReject}
+                disabled={verificationActionId === rejectingVerification.id}
+              >
+                {verificationActionId === rejectingVerification.id
+                  ? "Rejecting..."
+                  : "Reject"}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       {/* ======================== Edit Role Modal ======================== */}

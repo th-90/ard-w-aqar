@@ -3,6 +3,7 @@ import { NavLink, Outlet, useNavigate, useLocation } from "react-router-dom"
 import axios from "axios"
 import { FaBars, FaTimes } from "react-icons/fa"
 import EmailVerificationBanner from "../components/EmailVerificationBanner"
+import { useAuth } from "../contexts/AuthContext"
 
 function DashboardLayout({ onLogout }) {
   const [showPropertiesDropdown, setShowPropertiesDropdown] = useState(false)
@@ -15,8 +16,8 @@ function DashboardLayout({ onLogout }) {
     setSidebarOpen(false)
   }, [pathname])
 
-  // Current user (from localStorage)
-  const user = JSON.parse(localStorage.getItem("auth_user") || "{}")
+  // Current user (from auth context — updates instantly on role change)
+  const { user, setUser } = useAuth()
   const role = user.role || "user"
   const roleSlug = typeof role === "object" && role !== null ? role.slug : role
   const isHost = roleSlug === "host"
@@ -79,6 +80,7 @@ function DashboardLayout({ onLogout }) {
 
       localStorage.setItem("auth_token", data.access_token)
       localStorage.setItem("auth_user", JSON.stringify(data.data))
+      setUser(data.data)
 
       sessionStorage.removeItem("admin_token")
       sessionStorage.removeItem("admin_user")

@@ -7,6 +7,7 @@ use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterationRequest;
 use App\Http\Requests\UpdateProfileRequest;
 use App\Http\Resources\UserResource;
+use App\Models\HostVerification;
 use App\Models\ImpersonationAudit;
 use App\Models\Role;
 use App\Models\User;
@@ -395,6 +396,29 @@ class AuthController extends Controller
         }
 
         if ($currentSlug === 'user') {
+            // Hard gate: switching to host requires an admin-approved
+            // verification. Existing hosts are grandfathered via a backfilled
+            // approved record (see the host_verifications migration).
+            $verification = HostVerification::latestFor($user->id);
+
+            if (! $verification) {
+                return response()->json([
+                    'message' => 'You must complete host verification before switching to a host account.',
+                ], 403);
+            }
+
+            if ($verification->status === HostVerification::STATUS_PENDING) {
+                return response()->json([
+                    'message' => 'Your host verification is pending approval. You will be able to switch once an admin approves it.',
+                ], 403);
+            }
+
+            if ($verification->status === HostVerification::STATUS_REJECTED) {
+                return response()->json([
+                    'message' => 'Your host verification was rejected: '.$verification->rejection_reason.' Please resubmit the form to try again.',
+                ], 403);
+            }
+
             $user->role()->associate($hostRole)->save();
             $message = 'You are now a host. You can list properties from the Host Dashboard.';
 

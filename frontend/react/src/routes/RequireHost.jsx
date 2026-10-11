@@ -1,12 +1,14 @@
 import { Navigate } from "react-router-dom"
-import { isLoggedIn, getUser } from "../services/authService"
+import { isLoggedIn } from "../services/authService"
+import { useAuth } from "../contexts/AuthContext"
 
 function RequireHost({ children }) {
+  const { user } = useAuth()
+
   if (!isLoggedIn()) {
     return <Navigate to="/login" replace />
   }
 
-  const user = getUser()
   const roleSlug =
     typeof user.role === "object" && user.role !== null
       ? user.role.slug
