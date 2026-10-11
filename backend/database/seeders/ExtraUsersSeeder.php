@@ -142,12 +142,12 @@ class ExtraUsersSeeder extends Seeder
 
         // ---- RENT PERSONALS (2 per user = 6 total) ----
         $rentPersonalData = [
-            [0, 'monthly', 'apartment', '1BR — Shmeisani', 'Shmeisani, Amman', 'Shmeisani Main St, Amman', 31.9720, 35.8980, 700, 75, 1, 1.0, 1, ['wifi','ac','furnished']],
-            [1, 'monthly', 'apartment', '2BR — Dabouq', 'Dabouq, Amman', 'Dabouq Circle, Amman', 31.9820, 35.8280, 1200, 140, 2, 2.0, 2, ['wifi','parking','semi-furnished']],
-            [2, 'weekly', 'studio', 'Studio — Aqaba Beach', 'Aqaba, Aqaba', 'South Beach Road, Aqaba', 29.5050, 35.0010, 180, 50, 1, 1.0, 1, ['wifi','ac','furnished']],
-            [0, 'monthly', 'apartment', '3BR — Salt', 'Salt, Balqa', 'Downtown Salt, Balqa', 32.0390, 35.7280, 620, 165, 3, 2.0, 3, ['wifi','parking','ac']],
-            [1, 'monthly', 'apartment', '1BR — Irbid Center', 'Irbid, Irbid', 'Irbid City Center', 32.5600, 35.8450, 320, 65, 1, 1.0, 1, ['wifi','ac','furnished']],
-            [2, 'monthly', 'apartment', '2BR — Zarqa New', 'Zarqa, Zarqa', 'New Zarqa District, Zarqa', 32.0800, 36.0950, 510, 130, 2, 1.5, 2, ['wifi','ac','semi-furnished']],
+            [0, 'long_term', 'apartment', '1BR — Shmeisani', 'Shmeisani, Amman', 'Shmeisani Main St, Amman', 31.9720, 35.8980, 700, 75, 1, 1.0, 1, ['wifi','ac','furnished']],
+            [1, 'long_term', 'apartment', '2BR — Dabouq', 'Dabouq, Amman', 'Dabouq Circle, Amman', 31.9820, 35.8280, 1200, 140, 2, 2.0, 2, ['wifi','parking','semi-furnished']],
+            [2, 'short_term', 'studio', 'Studio — Aqaba Beach', 'Aqaba, Aqaba', 'South Beach Road, Aqaba', 29.5050, 35.0010, 180, 50, 1, 1.0, 1, ['wifi','ac','furnished']],
+            [0, 'long_term', 'apartment', '3BR — Salt', 'Salt, Balqa', 'Downtown Salt, Balqa', 32.0390, 35.7280, 620, 165, 3, 2.0, 3, ['wifi','parking','ac']],
+            [1, 'long_term', 'apartment', '1BR — Irbid Center', 'Irbid, Irbid', 'Irbid City Center', 32.5600, 35.8450, 320, 65, 1, 1.0, 1, ['wifi','ac','furnished']],
+            [2, 'long_term', 'apartment', '2BR — Zarqa New', 'Zarqa, Zarqa', 'New Zarqa District, Zarqa', 32.0800, 36.0950, 510, 130, 2, 1.5, 2, ['wifi','ac','semi-furnished']],
         ];
 
         foreach ($rentPersonalData as $i => $row) {
@@ -167,12 +167,12 @@ class ExtraUsersSeeder extends Seeder
 
         // ---- RENT BUSINESSES (2 per user = 6 total) ----
         $rentBusinessData = [
-            [0, 'yearly', 'office', 'Office Suite — Abdali', 'Abdali, Amman', 'Abdali Boulevard, Amman', 31.9660, 35.9080, 2100, 100, 0, 1.0, 0, ['wifi','ac','parking']],
-            [1, 'yearly', 'shop', 'Retail Shop — Mar Mikhael', 'Jabal Amman, Amman', 'Rainbow Street, Amman', 31.9520, 35.9230, 1900, 85, 0, 1.0, 0, ['wifi','ac']],
-            [2, 'yearly', 'warehouse', 'Warehouse — Irbid Industrial', 'Irbid, Irbid', 'Irbid Industrial City', 32.5700, 35.8700, 2300, 520, 0, 1.0, 0, ['parking']],
-            [0, 'yearly', 'showroom', 'Showroom — Sweifieh', 'Sweifieh, Amman', 'Al-Madina Al-Munawara St, Amman', 31.9540, 35.8560, 3600, 200, 0, 1.5, 0, ['wifi','ac','parking']],
-            [1, 'yearly', 'office', 'Office — Aqaba Downtown', 'Aqaba, Aqaba', 'Aqaba Downtown', 29.5320, 35.0060, 1400, 80, 0, 1.0, 0, ['wifi','ac']],
-            [2, 'yearly', 'shop', 'Shop — Salt Old Town', 'Salt, Balqa', 'Downtown Salt, Balqa', 32.0390, 35.7280, 1150, 70, 0, 1.0, 0, ['wifi','ac']],
+            [0, 'long_term', 'office', 'Office Suite — Abdali', 'Abdali, Amman', 'Abdali Boulevard, Amman', 31.9660, 35.9080, 2100, 100, 0, 1.0, 0, ['wifi','ac','parking']],
+            [1, 'long_term', 'shop', 'Retail Shop — Mar Mikhael', 'Jabal Amman, Amman', 'Rainbow Street, Amman', 31.9520, 35.9230, 1900, 85, 0, 1.0, 0, ['wifi','ac']],
+            [2, 'long_term', 'warehouse', 'Warehouse — Irbid Industrial', 'Irbid, Irbid', 'Irbid Industrial City', 32.5700, 35.8700, 2300, 520, 0, 1.0, 0, ['parking']],
+            [0, 'long_term', 'showroom', 'Showroom — Sweifieh', 'Sweifieh, Amman', 'Al-Madina Al-Munawara St, Amman', 31.9540, 35.8560, 3600, 200, 0, 1.5, 0, ['wifi','ac','parking']],
+            [1, 'long_term', 'office', 'Office — Aqaba Downtown', 'Aqaba, Aqaba', 'Aqaba Downtown', 29.5320, 35.0060, 1400, 80, 0, 1.0, 0, ['wifi','ac']],
+            [2, 'long_term', 'shop', 'Shop — Salt Old Town', 'Salt, Balqa', 'Downtown Salt, Balqa', 32.0390, 35.7280, 1150, 70, 0, 1.0, 0, ['wifi','ac']],
         ];
 
         foreach ($rentBusinessData as $i => $row) {
