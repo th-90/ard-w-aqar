@@ -9,7 +9,7 @@
 // these exact slugs, so add new ones but never rename/remove existing ones.
 // =========================================
 
-export const PERSONAL_AMENITIES = [
+const PERSONAL_AMENITIES = [
   { slug: "wifi", label: "WiFi", icon: "FaWifi" },
   { slug: "ac", label: "Air Conditioning", icon: "FaSnowflake" },
   { slug: "heating", label: "Heating", icon: "FaThermometerHalf" },
@@ -24,7 +24,7 @@ export const PERSONAL_AMENITIES = [
   { slug: "bbq", label: "BBQ Grill", icon: "FaFire" },
 ];
 
-export const BUSINESS_AMENITIES = [
+const BUSINESS_AMENITIES = [
   { slug: "wifi", label: "WiFi", icon: "FaWifi" },
   { slug: "parking", label: "Free Parking", icon: "FaParking" },
   { slug: "ac", label: "Air Conditioning", icon: "FaSnowflake" },

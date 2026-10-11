@@ -8,33 +8,6 @@ use App\Models\User;
 class RentPersonalPolicy
 {
     /**
-     * Determine whether the user can view any personal rentals.
-     */
-    public function viewAny(User $user): bool
-    {
-        return $user->hasPermission('rent_personal.view');
-    }
-
-    /**
-     * Determine whether the user can view a specific personal rental.
-     */
-    public function view(User $user, RentPersonal $rentPersonal): bool
-    {
-        // Admin can view all
-        if ($user->role->slug === 'admin' && $user->hasPermission('rent_personal.view')) {
-            return true;
-        }
-
-        // Support can view all
-        if ($user->role->slug === 'support' && $user->hasPermission('rent_personal.view')) {
-            return true;
-        }
-
-        // Users can view their own
-        return $user->id === $rentPersonal->user_id;
-    }
-
-    /**
      * Determine whether the user can create personal rentals.
      */
     public function create(User $user): bool

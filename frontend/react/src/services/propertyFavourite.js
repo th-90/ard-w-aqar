@@ -26,11 +26,3 @@ export async function toggleFavourite(type, id) {
   const response = await axiosClient.post(`/favourites/toggle/${type}/${id}`);
   return response.data;
 }
-
-/**
- * Check if an item is favourited.
- */
-export async function isFavourite(type, id) {
-  const response = await axiosClient.get(`/favourites/check/${type}/${id}`);
-  return response.data.is_favourite;
-}

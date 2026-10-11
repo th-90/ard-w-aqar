@@ -7,7 +7,9 @@ return [
     |--------------------------------------------------------------------------
     |
     | Each amenity is stored by slug. The frontend supplies icons and labels.
-    | Validation ensures only these slugs are accepted.
+    | The amenity payload is validated only as an array; the whitelist is
+    | applied when saving — saveAmenities() iterates exactly these slugs and
+    | ignores anything else the client sends.
     |
     */
 

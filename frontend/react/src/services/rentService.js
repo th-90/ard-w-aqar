@@ -1,5 +1,4 @@
 import axiosClient from "../api/axiosClient";
-import { getToken } from "../api/axiosClient";
 
 /*
 |--------------------------------------------------------------------------
@@ -13,13 +12,6 @@ import { getToken } from "../api/axiosClient";
 
 export async function getPersonalRentals(params = {}) {
   const response = await axiosClient.get("/rent-personal", { params });
-  return response.data;
-}
-
-export async function getLatestPersonalRentals(limit = 6) {
-  const response = await axiosClient.get("/rent-personal", {
-    params: { limit },
-  });
   return response.data;
 }
 
@@ -58,13 +50,6 @@ export async function deletePersonalRental(rentalId) {
 
 export async function getBusinessRentals(params = {}) {
   const response = await axiosClient.get("/rent-business", { params });
-  return response.data;
-}
-
-export async function getLatestBusinessRentals(limit = 6) {
-  const response = await axiosClient.get("/rent-business", {
-    params: { limit },
-  });
   return response.data;
 }
 
@@ -142,14 +127,4 @@ export async function getMyAllRentals(params = {}) {
     console.error("Failed to fetch my rentals:", error);
     return { data: [], meta: { total: 0, last_page: 1 } };
   }
-}
-
-/*
-|--------------------------------------------------------------------------
-| AUTH STATE
-|--------------------------------------------------------------------------
-*/
-
-export function isLoggedIn() {
-  return getToken() !== null;
 }

@@ -74,14 +74,6 @@ class StoreSaleRequest extends FormRequest
 
             'name.required' => 'Property name is required.',
 
-            'location.required' => 'Property location is required.',
-
-            'address.required_without' => 'Please provide either a street address or both latitude and longitude coordinates.',
-
-            'latitude.required_without' => 'Latitude is required when no address is provided.',
-
-            'longitude.required_without' => 'Longitude is required when no address is provided.',
-
             'price.min' => 'Price cannot be negative.',
 
             'price.max' => 'Price is too large.',
@@ -93,8 +85,6 @@ class StoreSaleRequest extends FormRequest
             'bedrooms.between' => 'Bedrooms must be between 1 and 127.',
 
             'bathrooms.between' => 'Bathrooms must be between 1 and 9.9.',
-
-            'bathrooms.max' => 'Bathroom number is too high',
         ];
     }
 }

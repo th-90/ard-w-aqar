@@ -195,7 +195,7 @@ async function validateImage(file, uploadType) {
   return null;
 }
 
-export async function validateImageFile(file, uploadType) {
+async function validateImageFile(file, uploadType) {
   if (!file || typeof file !== "object") {
     return "The selected file could not be validated.";
   }

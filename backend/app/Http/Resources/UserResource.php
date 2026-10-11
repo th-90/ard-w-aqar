@@ -35,31 +35,6 @@ class UserResource extends JsonResource
     }
 
     /**
-     * Exhibit publicly visible identifiers of the user in the host/renter
-     * "view profile" context — but NEVER the raw PII below.
-     */
-    public function publicIdentifiers(Request $request): array
-    {
-        $user = $this->resource;
-
-        return [
-            'id' => $user->id,
-            'first_name' => $user->first_name,
-            'middle_name' => $user->middle_name,
-            'last_name' => $user->last_name,
-            'role' => $user->role->slug ?? 'user',
-            'profile_picture_url' => $user->profile_picture
-                ? '/storage/'.$user->profile_picture
-                : null,
-            'has_listings' => (
-                ($user->sales_count ?? 0) > 0
-                || ($user->rent_personals_count ?? 0) > 0
-                || ($user->rent_businesses_count ?? 0) > 0
-            ),
-        ];
-    }
-
-    /**
      * Transform the resource into an array.
      *
      * SECURITY: This resource explicitly whitelists which user fields

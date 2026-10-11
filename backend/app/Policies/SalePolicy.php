@@ -8,33 +8,6 @@ use App\Models\User;
 class SalePolicy
 {
     /**
-     * Determine whether the user can view any sales.
-     */
-    public function viewAny(User $user): bool
-    {
-        return $user->hasPermission('sales.view');
-    }
-
-    /**
-     * Determine whether the user can view a specific sale.
-     */
-    public function view(User $user, Sale $sale): bool
-    {
-        // Admin can view all sales
-        if ($user->role->slug === 'admin' && $user->hasPermission('sales.view')) {
-            return true;
-        }
-
-        // Support can view all sales
-        if ($user->role->slug === 'support' && $user->hasPermission('sales.view')) {
-            return true;
-        }
-
-        // Users can view their own sales
-        return $user->id === $sale->user_id;
-    }
-
-    /**
      * Determine whether the user can create sales.
      */
     public function create(User $user): bool

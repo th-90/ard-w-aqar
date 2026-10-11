@@ -342,7 +342,6 @@ function ResourceWorkspace({
             <>
               <ResourceTable
                 resources={properties}
-                resourceLabel="Property"
                 canUpdate={true}
                 canDelete={true}
                 deletingResourceId={null}

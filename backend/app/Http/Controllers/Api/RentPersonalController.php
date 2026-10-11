@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Concerns\FiltersListings;
+use App\Http\Controllers\Concerns\SavesAmenities;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreRentPersonalRequest;
 use App\Http\Requests\UpdateRentPersonalRequest;
@@ -15,6 +17,9 @@ use Illuminate\Support\Facades\Gate;
 
 class RentPersonalController extends Controller
 {
+    use FiltersListings;
+    use SavesAmenities;
+
     /**
      * Display all personal rentals (public).
      */
@@ -24,32 +29,15 @@ class RentPersonalController extends Controller
             ->with(['user', 'photos', 'primaryPhoto', 'amenities'])
             ->withRatingAggregates();
 
-        // Filter by rental duration
-        if ($request->has('rental_duration')) {
-            $query->where('rental_duration', $request->rental_duration);
-        }
-
-        // Search by name or location
-        if ($request->has('search')) {
-            $search = $request->search;
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('location', 'like', "%{$search}%");
-            });
-        }
+        $this->applyListingFilters($query, $request, 'rental_duration');
 
         // Limit (for homepage) — clamped (1-100)
         if ($request->has('limit') && !$request->has('page')) {
-            $limit = min(max((int) $request->limit, 1), 100);
-            $rentals = $query->latest('id')->limit($limit)->get();
-            return RentPersonalResource::collection($rentals);
+            return RentPersonalResource::collection($this->limitedListings($query, $request));
         }
 
         // Pagination — clamped (1-50)
-        $perPage = min(max((int) $request->input('per_page', 12), 1), 50);
-        $rentals = $query->latest('id')->paginate($perPage);
-
-        return RentPersonalResource::collection($rentals);
+        return RentPersonalResource::collection($this->paginateListings($query, $request, 12));
     }
 
     /**
@@ -61,24 +49,9 @@ class RentPersonalController extends Controller
             ->withRatingAggregates()
             ->where('user_id', $request->user()->id);
 
-        // Filter by rental duration
-        if ($request->has('rental_duration')) {
-            $query->where('rental_duration', $request->rental_duration);
-        }
+        $this->applyListingFilters($query, $request, 'rental_duration');
 
-        // Search by name or location
-        if ($request->has('search')) {
-            $search = $request->search;
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('location', 'like', "%{$search}%");
-            });
-        }
-
-        $perPage = min(max((int) $request->input('per_page', 10), 1), 50);
-        $rentals = $query->latest('id')->paginate($perPage);
-
-        return RentPersonalResource::collection($rentals);
+        return RentPersonalResource::collection($this->paginateListings($query, $request, 10));
     }
 
     /**
@@ -147,27 +120,6 @@ class RentPersonalController extends Controller
         return (new RentPersonalResource($rentPersonal->fresh(['photos', 'primaryPhoto', 'amenities', 'user'])))
             ->response()
             ->setStatusCode(Response::HTTP_ACCEPTED);
-    }
-
-    /**
-     * Save or update amenity records for a rental.
-     */
-    private function saveAmenities($rental, array $amenityData, string $rentalType): void
-    {
-        $validSlugs = config("property_amenities.{$rentalType}", []);
-
-        foreach ($validSlugs as $slug) {
-            $isAvailable = isset($amenityData[$slug]) ? (bool) $amenityData[$slug] : false;
-            $description = $amenityData["{$slug}_description"] ?? null;
-
-            $rental->amenities()->updateOrCreate(
-                ['slug' => $slug],
-                [
-                    'is_available' => $isAvailable,
-                    'description' => $description,
-                ]
-            );
-        }
     }
 
     /**

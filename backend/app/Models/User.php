@@ -143,14 +143,6 @@ class User extends Authenticatable
     }
 
     /**
-     * Ratings written by this user (as a rater).
-     */
-    public function ratingsWritten()
-    {
-        return $this->hasMany(Rating::class, 'rater_id');
-    }
-
-    /**
      * Ratings received by this user (as a host).
      */
     public function ratingsReceived()

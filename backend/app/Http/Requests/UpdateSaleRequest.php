@@ -69,7 +69,6 @@ class UpdateSaleRequest extends FormRequest
             'area.max' => 'Property area is too large.',
             'bedrooms.numeric' => 'Number of bedrooms must be a number.',
             'bedrooms.between' => 'Bedrooms must be between 1 and 127.',
-            'bathrooms.min' => 'Bathrooms cannot be in negative.',
             'bathrooms.between' => 'Bathrooms must be between 1 and 9.9.',
             'floors.numeric' => 'Floors must be a number.',
             'floors.max' => 'Floor count is too large.',

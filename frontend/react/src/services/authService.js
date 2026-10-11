@@ -73,13 +73,6 @@ export function getUser() {
 }
 
 /**
- * Get the current user's role slug.
- */
-export function getUserRole() {
-  return getUser().role;
-}
-
-/**
  * Toggle the current user between the 'user' and 'host' roles.
  * Refreshes the cached user so the new role propagates app-wide.
  * Returns the raw response data ({ message, data }).

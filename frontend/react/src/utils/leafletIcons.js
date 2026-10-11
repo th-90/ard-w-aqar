@@ -4,7 +4,7 @@ import markerIconRetina from "leaflet/dist/images/marker-icon-2x.png";
 import markerShadow from "leaflet/dist/images/marker-shadow.png";
 
 // Fix Leaflet's default marker icon paths (known issue with bundlers like Vite)
-export const MARKER_ICON_OPTIONS = {
+const MARKER_ICON_OPTIONS = {
   iconRetinaUrl: markerIconRetina,
   iconUrl: markerIcon,
   shadowUrl: markerShadow,

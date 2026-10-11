@@ -1,5 +1,4 @@
 import axiosClient from "../api/axiosClient";
-import { getToken } from "../api/axiosClient";
 
 /*
 |--------------------------------------------------------------------------
@@ -66,25 +65,4 @@ export async function updateSale(saleId, saleData) {
 
 export async function deleteSale(saleId) {
     await axiosClient.delete(`/sales/${saleId}`);
-}
-
-/*
-|--------------------------------------------------------------------------
-| STATS
-|--------------------------------------------------------------------------
-*/
-
-export async function getMyPropertiesStats() {
-    const response = await axiosClient.get("/my-properties-stats");
-    return response.data;
-}
-
-/*
-|--------------------------------------------------------------------------
-| AUTH STATE
-|--------------------------------------------------------------------------
-*/
-
-export function isLoggedIn() {
-    return getToken() !== null;
 }

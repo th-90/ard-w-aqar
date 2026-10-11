@@ -9,9 +9,6 @@ import axiosClient from "../api/axiosClient";
  *
  * WRITE functions (auth:api + throttle:300,1):
  *   - submitRating(bookingId, payload)
- *   - getBookingRating(bookingId)
- *   - updateRating(ratingId, payload)
- *   - deleteRating(ratingId)
  *
  * SECURITY NOTES:
  * - Write payloads contain ONLY { listing_rating, host_rating, review }.
@@ -86,57 +83,5 @@ export async function submitRating(bookingId, payload) {
     `/bookings/${bookingId}/rating`,
     body
   );
-  return response.data;
-}
-
-/**
- * Get the rating for a specific booking (if any).
- *
- * GET /bookings/{bookingId}/rating
- *
- * Auth: only the booking's renter OR host may call this (403 otherwise).
- * Response: { data: Rating | null }
- *
- * @param {number} bookingId
- * @returns {Promise<{ data: Object|null }>}
- */
-export async function getBookingRating(bookingId) {
-  const response = await axiosClient.get(`/bookings/${bookingId}/rating`);
-  return response.data;
-}
-
-/**
- * Update an existing rating.
- *
- * PUT /ratings/{ratingId}
- *
- * Auth: only the original rater may update (403 otherwise).
- *
- * @param {number} ratingId
- * @param {{ listing_rating: number, host_rating: number, review?: string|null }} payload
- * @returns {Promise<{ message: string, data: Object }>}
- */
-export async function updateRating(ratingId, payload) {
-  const body = {
-    listing_rating: payload?.listing_rating,
-    host_rating: payload?.host_rating,
-    review: payload?.review ?? null,
-  };
-  const response = await axiosClient.put(`/ratings/${ratingId}`, body);
-  return response.data;
-}
-
-/**
- * Delete a rating.
- *
- * DELETE /ratings/{ratingId}
- *
- * Auth: only the original rater may delete (403 otherwise).
- *
- * @param {number} ratingId
- * @returns {Promise<{ message: string }>}
- */
-export async function deleteRating(ratingId) {
-  const response = await axiosClient.delete(`/ratings/${ratingId}`);
   return response.data;
 }

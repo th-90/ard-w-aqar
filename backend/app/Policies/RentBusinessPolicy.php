@@ -8,33 +8,6 @@ use App\Models\User;
 class RentBusinessPolicy
 {
     /**
-     * Determine whether the user can view any business rentals.
-     */
-    public function viewAny(User $user): bool
-    {
-        return $user->hasPermission('rent_business.view');
-    }
-
-    /**
-     * Determine whether the user can view a specific business rental.
-     */
-    public function view(User $user, RentBusiness $rentBusiness): bool
-    {
-        // Admin can view all
-        if ($user->role->slug === 'admin' && $user->hasPermission('rent_business.view')) {
-            return true;
-        }
-
-        // Support can view all
-        if ($user->role->slug === 'support' && $user->hasPermission('rent_business.view')) {
-            return true;
-        }
-
-        // Users can view their own
-        return $user->id === $rentBusiness->user_id;
-    }
-
-    /**
      * Determine whether the user can create business rentals.
      */
     public function create(User $user): bool

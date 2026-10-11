@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Concerns\FiltersListings;
+use App\Http\Controllers\Concerns\SavesAmenities;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreRentBusinessRequest;
 use App\Http\Requests\UpdateRentBusinessRequest;
@@ -15,6 +17,9 @@ use Illuminate\Support\Facades\Gate;
 
 class RentBusinessController extends Controller
 {
+    use FiltersListings;
+    use SavesAmenities;
+
     /**
      * Display all business rentals (public).
      */
@@ -22,32 +27,15 @@ class RentBusinessController extends Controller
     {
         $query = RentBusiness::query()->with(['user', 'photos', 'primaryPhoto', 'amenities']);
 
-        // Filter by rental duration
-        if ($request->has('rental_duration')) {
-            $query->where('rental_duration', $request->rental_duration);
-        }
-
-        // Search by name or location
-        if ($request->has('search')) {
-            $search = $request->search;
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('location', 'like', "%{$search}%");
-            });
-        }
+        $this->applyListingFilters($query, $request, 'rental_duration');
 
         // Limit (for homepage) — clamped (1-100)
         if ($request->has('limit') && !$request->has('page')) {
-            $limit = min(max((int) $request->limit, 1), 100);
-            $rentals = $query->latest('id')->limit($limit)->get();
-            return RentBusinessResource::collection($rentals);
+            return RentBusinessResource::collection($this->limitedListings($query, $request));
         }
 
         // Pagination — clamped (1-50)
-        $perPage = min(max((int) $request->input('per_page', 12), 1), 50);
-        $rentals = $query->latest('id')->paginate($perPage);
-
-        return RentBusinessResource::collection($rentals);
+        return RentBusinessResource::collection($this->paginateListings($query, $request, 12));
     }
 
     /**
@@ -57,24 +45,9 @@ class RentBusinessController extends Controller
     {
         $query = RentBusiness::with(['user', 'photos', 'primaryPhoto', 'amenities'])->where('user_id', $request->user()->id);
 
-        // Filter by rental duration
-        if ($request->has('rental_duration')) {
-            $query->where('rental_duration', $request->rental_duration);
-        }
+        $this->applyListingFilters($query, $request, 'rental_duration');
 
-        // Search by name or location
-        if ($request->has('search')) {
-            $search = $request->search;
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('location', 'like', "%{$search}%");
-            });
-        }
-
-        $perPage = min(max((int) $request->input('per_page', 10), 1), 50);
-        $rentals = $query->latest('id')->paginate($perPage);
-
-        return RentBusinessResource::collection($rentals);
+        return RentBusinessResource::collection($this->paginateListings($query, $request, 10));
     }
 
     /**
@@ -137,31 +110,10 @@ class RentBusinessController extends Controller
         }
 
         $rentBusiness->refresh();
-        
+
         return (new RentBusinessResource($rentBusiness->fresh(['photos', 'primaryPhoto', 'amenities', 'user'])))
             ->response()
             ->setStatusCode(Response::HTTP_ACCEPTED);
-    }
-
-    /**
-     * Save or update amenity records for a business rental.
-     */
-    private function saveAmenities($rental, array $amenityData, string $rentalType): void
-    {
-        $validSlugs = config("property_amenities.{$rentalType}", []);
-
-        foreach ($validSlugs as $slug) {
-            $isAvailable = isset($amenityData[$slug]) ? (bool) $amenityData[$slug] : false;
-            $description = $amenityData["{$slug}_description"] ?? null;
-
-            $rental->amenities()->updateOrCreate(
-                ['slug' => $slug],
-                [
-                    'is_available' => $isAvailable,
-                    'description' => $description,
-                ]
-            );
-        }
     }
 
     /**

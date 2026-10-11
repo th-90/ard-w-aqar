@@ -8,6 +8,7 @@ use App\Models\RentBusiness;
 use App\Models\RentPersonal;
 use App\Models\Sale;
 use App\Models\User;
+use App\Support\ListingNormalizer;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -186,164 +187,14 @@ class UserProfileController extends Controller
                 ->get();
         }
 
-        // Normalize each into a common shape (same as AllMyPropertiesController)
-        $normalized = collect();
-
-        foreach ($sales as $sale) {
-            $normalized->push([
-                'id' => $sale->id,
-                'user_id' => $sale->user_id,
-                '_type' => 'sale',
-                'listing_type' => 'sale',
-                'rental_type' => null,
-                'rental_duration' => null,
-                'type' => $sale->type,
-                'name' => $sale->name,
-                'location' => $sale->location,
-                'address' => $sale->address,
-                'latitude' => $sale->latitude,
-                'longitude' => $sale->longitude,
-                'price' => $sale->price,
-                'area' => $sale->area,
-                'bedrooms' => $sale->bedrooms,
-                'bathrooms' => $sale->bathrooms,
-                'floors' => $sale->floors,
-                'apartments' => $sale->apartments,
-                'roommates' => null,
-                'amenities' => null,
-                'video_url' => $sale->video_url,
-                'tour_url' => $sale->tour_url,
-                'photos' => $sale->photos->map(fn ($p) => [
-                    'id' => $p->id,
-                    'url' => $p->url,
-                    'is_primary' => $p->is_primary,
-                    'order' => $p->order,
-                ]),
-                'primary_photo_url' => $sale->primaryPhoto?->url,
-                'host' => $sale->user ? [
-                    'id' => $sale->user->id,
-                    'first_name' => $sale->user->first_name,
-                    'last_name' => $sale->user->last_name,
-                    'profile_picture_url' => $sale->user->profile_picture
-                        ? '/storage/'.$sale->user->profile_picture
-                        : null,
-                ] : null,
-                'created_at' => $sale->created_at,
-                'updated_at' => $sale->updated_at,
-            ]);
-        }
-
-        foreach ($personalRentals as $rental) {
-            $amenitiesKeyed = [];
-            if ($rental->amenities) {
-                foreach ($rental->amenities as $amenity) {
-                    $amenitiesKeyed[$amenity->slug] = $amenity->is_available;
-                }
-            }
-
-            $normalized->push([
-                'id' => $rental->id,
-                'user_id' => $rental->user_id,
-                '_type' => 'rent-personal',
-                'listing_type' => 'rent',
-                'rental_type' => 'personal',
-                'rental_duration' => $rental->rental_duration,
-                'type' => $rental->type,
-                'name' => $rental->name,
-                'location' => $rental->location,
-                'address' => $rental->address,
-                'latitude' => $rental->latitude,
-                'longitude' => $rental->longitude,
-                'price' => $rental->price,
-                'area' => $rental->area,
-                'bedrooms' => $rental->bedrooms,
-                'bathrooms' => $rental->bathrooms,
-                'floors' => null,
-                'apartments' => null,
-                'roommates' => $rental->roommates,
-                'amenities' => $amenitiesKeyed,
-                'video_url' => $rental->video_url,
-                'tour_url' => $rental->tour_url,
-                'photos' => $rental->photos->map(fn ($p) => [
-                    'id' => $p->id,
-                    'url' => $p->url,
-                    'is_primary' => $p->is_primary,
-                    'order' => $p->order,
-                ]),
-                'primary_photo_url' => $rental->primaryPhoto?->url,
-                'host' => $rental->user ? [
-                    'id' => $rental->user->id,
-                    'first_name' => $rental->user->first_name,
-                    'last_name' => $rental->user->last_name,
-                    'profile_picture_url' => $rental->user->profile_picture
-                        ? '/storage/'.$rental->user->profile_picture
-                        : null,
-                ] : null,
-                'avg_listing_rating' => $rental->avg_listing_rating !== null
-                    ? round((float) $rental->avg_listing_rating, 1)
-                    : null,
-                'avg_host_rating' => $rental->avg_host_rating !== null
-                    ? round((float) $rental->avg_host_rating, 1)
-                    : null,
-                'total_ratings' => (int) ($rental->total_ratings ?? 0),
-                'created_at' => $rental->created_at,
-                'updated_at' => $rental->updated_at,
-            ]);
-        }
-
-        foreach ($businessRentals as $rental) {
-            $amenitiesKeyed = [];
-            if ($rental->amenities) {
-                foreach ($rental->amenities as $amenity) {
-                    $amenitiesKeyed[$amenity->slug] = $amenity->is_available;
-                }
-            }
-
-            $normalized->push([
-                'id' => $rental->id,
-                'user_id' => $rental->user_id,
-                '_type' => 'rent-business',
-                'listing_type' => 'rent',
-                'rental_type' => 'business',
-                'rental_duration' => $rental->rental_duration,
-                'type' => $rental->type,
-                'name' => $rental->name,
-                'location' => $rental->location,
-                'address' => $rental->address,
-                'latitude' => $rental->latitude,
-                'longitude' => $rental->longitude,
-                'price' => $rental->price,
-                'area' => $rental->area,
-                'bedrooms' => $rental->bedrooms,
-                'bathrooms' => $rental->bathrooms,
-                'floors' => null,
-                'apartments' => null,
-                'roommates' => $rental->roommates,
-                'amenities' => $amenitiesKeyed,
-                'video_url' => $rental->video_url,
-                'tour_url' => $rental->tour_url,
-                'photos' => $rental->photos->map(fn ($p) => [
-                    'id' => $p->id,
-                    'url' => $p->url,
-                    'is_primary' => $p->is_primary,
-                    'order' => $p->order,
-                ]),
-                'primary_photo_url' => $rental->primaryPhoto?->url,
-                'host' => $rental->user ? [
-                    'id' => $rental->user->id,
-                    'first_name' => $rental->user->first_name,
-                    'last_name' => $rental->user->last_name,
-                    'profile_picture_url' => $rental->user->profile_picture
-                        ? '/storage/'.$rental->user->profile_picture
-                        : null,
-                ] : null,
-                'created_at' => $rental->created_at,
-                'updated_at' => $rental->updated_at,
-            ]);
-        }
-
-        // Sort by created_at descending
-        $sorted = $normalized->sortByDesc('created_at')->values();
+        // Normalize each into a common shape (same as AllMyPropertiesController),
+        // then sort newest first.
+        $sorted = collect()
+            ->concat($sales->map(fn ($listing) => ListingNormalizer::normalize($listing, 'sale')))
+            ->concat($personalRentals->map(fn ($listing) => ListingNormalizer::normalize($listing, 'rent-personal', true)))
+            ->concat($businessRentals->map(fn ($listing) => ListingNormalizer::normalize($listing, 'rent-business')))
+            ->sortByDesc('created_at')
+            ->values();
 
         return response()->json([
             'data' => $sorted,
