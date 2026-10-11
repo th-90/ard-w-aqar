@@ -434,4 +434,95 @@ class HostVerificationTest extends TestCase
             ->assertOk()
             ->assertJsonMissingPath('data.0.national_id');
     }
+
+    // =========================================
+    // Hardening (rate limit, pagination, validation, legacy)
+    // =========================================
+
+    public function test_national_id_must_be_ten_digits(): void
+    {
+        $user = $this->user('user');
+
+        $this->actingAsUser($user)
+            ->postJson('/api/host-verification', $this->submitPayload(['national_id' => '123']))
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['national_id']);
+
+        $this->actingAsUser($user)
+            ->postJson('/api/host-verification', $this->submitPayload(['national_id' => 'abcdefghij']))
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['national_id']);
+    }
+
+    public function test_submission_is_rate_limited(): void
+    {
+        $user = $this->user('user');
+
+        // Requests 1-5 are allowed (1st creates, rest hit the pending 409);
+        // the 6th trips the 5/min limiter before the controller runs.
+        for ($i = 0; $i < 5; $i++) {
+            $this->actingAsUser($user)
+                ->postJson('/api/host-verification', $this->submitPayload());
+        }
+
+        $this->actingAsUser($user)
+            ->postJson('/api/host-verification', $this->submitPayload())
+            ->assertStatus(429);
+    }
+
+    public function test_admin_list_is_paginated_and_filters_by_status(): void
+    {
+        $admin = $this->user('admin');
+        $applicant = $this->user('user');
+
+        for ($i = 0; $i < 55; $i++) {
+            HostVerification::create([
+                'user_id' => $applicant->id,
+                'national_id' => '1234567890',
+                'address' => 'addr',
+                'statement' => 'stmt',
+                'status' => 'pending',
+            ]);
+        }
+        HostVerification::create([
+            'user_id' => $applicant->id,
+            'national_id' => '1234567890',
+            'address' => 'addr',
+            'statement' => 'stmt',
+            'status' => 'approved',
+        ]);
+
+        // Default view: all statuses (pending first), capped at 50 per page.
+        $this->actingAsUser($admin)
+            ->getJson('/api/admin/host-verifications')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 56)
+            ->assertJsonCount(50, 'data');
+
+        // Explicit status filter.
+        $this->actingAsUser($admin)
+            ->getJson('/api/admin/host-verifications?status=approved')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 1)
+            ->assertJsonCount(1, 'data');
+    }
+
+    public function test_legacy_grandfathered_host_can_toggle_to_host(): void
+    {
+        $user = $this->user('user');
+        HostVerification::create([
+            'user_id' => $user->id,
+            'national_id' => null,
+            'address' => null,
+            'statement' => 'Legacy host (grandfathered before verification was introduced)',
+            'status' => 'legacy',
+        ]);
+
+        $this->actingAsUser($user)
+            ->postJson('/api/auth/role/toggle')
+            ->assertOk()
+            ->assertJsonPath('data.role', 'host');
+
+        $this->assertSame('host', $user->fresh()->role->slug);
+    }
 }

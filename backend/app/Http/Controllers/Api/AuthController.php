@@ -367,7 +367,8 @@ class AuthController extends Controller
      * Self-service toggle between the base 'user' role and the 'host' role.
      *
      * Rules:
-     *  - user -> host  : always allowed (opts in to hosting).
+     *  - user -> host  : requires an admin-approved host verification
+     *                    (approved or legacy grandfathered records are accepted).
      *  - host -> user  : BLOCKED while the account still owns at least one
      *                    listing (host dashboard/nav item stays available so
      *                    nothing is locked away silently).
@@ -398,7 +399,7 @@ class AuthController extends Controller
         if ($currentSlug === 'user') {
             // Hard gate: switching to host requires an admin-approved
             // verification. Existing hosts are grandfathered via a backfilled
-            // approved record (see the host_verifications migration).
+            // record (approved or legacy) so they are not locked out.
             $verification = HostVerification::latestFor($user->id);
 
             if (! $verification) {
@@ -416,6 +417,12 @@ class AuthController extends Controller
             if ($verification->status === HostVerification::STATUS_REJECTED) {
                 return response()->json([
                     'message' => 'Your host verification was rejected: '.$verification->rejection_reason.' Please resubmit the form to try again.',
+                ], 403);
+            }
+
+            if ($verification->status !== HostVerification::STATUS_APPROVED && $verification->status !== HostVerification::STATUS_LEGACY) {
+                return response()->json([
+                    'message' => 'You must complete host verification before switching to a host account.',
                 ], 403);
             }
 

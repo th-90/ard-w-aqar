@@ -67,6 +67,12 @@ class AppServiceProvider extends ServiceProvider
             );
         });
 
+        RateLimiter::for('host-verification', function (Request $request): Limit {
+            return Limit::perMinute(5)->by(
+                'user:'.($request->user()?->getAuthIdentifier() ?? $request->ip())
+            );
+        });
+
         RateLimiter::for('email-verification-confirm', function (Request $request): Limit {
             return Limit::perMinute(10)->by($request->ip());
         });

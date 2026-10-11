@@ -1,7 +1,7 @@
 # Handoff — Security (`security-expert`) → Build (`backend-engineer`, with `data-engineer` for the migration)
 
 **Task:** Security review of the newly added host-verification flow, requested by the user. Findings report: `audits/2026-10-12-security-expert-host-verification.md`.
-**State:** `partial` — review complete; **no fixes applied** (security reports, does not patch).
+**State:** `resolved` — review complete; all findings implemented by Build (see Resolution below).
 
 ## Changed
 
@@ -39,3 +39,24 @@ $ grep -rn "dangerouslySetInnerHTML" frontend/react/src
 ## Evidence
 
 All citations are in `audits/2026-10-12-security-expert-host-verification.md`. Key boundaries: `HostVerificationController.php:23-51` (race), `:76,86` + `HostVerificationResource.php:23` (support PII), migration `:33-41` (backfill), `routes/api.php:100,121` (rate limit), `AuthController.php:371` (stale docblock).
+
+## Resolution (Build, 2026-10-12)
+
+All seven findings implemented. Committed in `0b7ff3f` (finding #1) and the follow-up commit for #2-#7.
+
+| # | Status | What was done |
+|---|--------|---------------|
+| 1 | Fixed (`0b7ff3f`) | `host_verifications.view_pii` permission added, granted to admin/super_admin only; `HostVerificationResource` gates `national_id` behind owner-or-permission. |
+| 2 | Fixed | `store()` wrapped in `DB::transaction` with `User::whereKey(...)->lockForUpdate()`; no plain `unique(user_id,status)` added (would break resubmission). |
+| 3 | Fixed | New `status='legacy'`; backfill + a conversion migration set `national_id`/`address`/`reviewed_by`/`reviewed_at` to NULL. Columns relaxed to nullable. `toggleRole` accepts `approved` OR `legacy`. |
+| 4 | Fixed | Named `host-verification` limiter (5/min per user) in `AppServiceProvider`; applied to the route. |
+| 5 | Fixed | `index()` paginates at 50 with an optional `?status=` filter. **Deviation:** default is all statuses (pending first), not pending-only — the admin UI has no status filter and renders status badges, so pending-only would hide history and make the badges dead. |
+| 6 | Fixed | `national_id` validated as `regex:/^\d{10}$/` and trimmed. |
+| 7 | Fixed | Stale docblock at `AuthController.php:371` corrected. |
+
+**Verified:** `php artisan test` → 216 tests / 777 assertions pass. Real-DB smoke test: migration converted 4 grandfathered rows to `legacy` with NULL PII; admin list returns paginated `{data,links,meta}` with `national_id` key present; support list omits `national_id` entirely.
+
+**Regression caught during review:** the first pagination attempt returned the raw paginator (`response()->json($paginator)`), which bypassed the resource and re-leaked `national_id` to every staff role. Fixed by returning `HostVerificationResource::collection($paginator)`; covered by `test_support_list_omits_national_id`.
+
+**Left undone (deliberate):** the `support` role still receives applicant `address`/`statement` (only `national_id` is gated). If support should not see those either, that is a product decision, not a code fix.
+

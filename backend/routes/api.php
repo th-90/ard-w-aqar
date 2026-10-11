@@ -118,7 +118,8 @@ Route::middleware(['auth:api', 'throttle:300,1'])->group(function () {
     // Host verification routes
     // =========================================
     Route::get('/host-verification', [HostVerificationController::class, 'show']);
-    Route::post('/host-verification', [HostVerificationController::class, 'store']);
+    Route::post('/host-verification', [HostVerificationController::class, 'store'])
+        ->middleware('throttle:host-verification');
 
     // Link / unlink a provider on the account that is already signed in. This
     // is the only path by which an existing password account gains a provider:

@@ -15,8 +15,10 @@ return new class extends Migration
         Schema::create('host_verifications', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
-            $table->string('national_id');
-            $table->string('address');
+            // Nullable so grandfathered (legacy) hosts can hold a record with
+            // no PII. Real submissions are still required by request validation.
+            $table->string('national_id')->nullable();
+            $table->string('address')->nullable();
             $table->text('statement');
             $table->string('status')->default('pending'); // pending | approved | rejected
             $table->text('rejection_reason')->nullable();
@@ -27,16 +29,16 @@ return new class extends Migration
             $table->index(['user_id', 'status']);
         });
 
-        // Grandfather existing hosts: give every current host an approved
+        // Grandfather existing hosts: give every current host a legacy
         // verification record so the user->host toggle gate does not lock
         // them out. No-op on fresh installs (no users exist yet).
         DB::table('host_verifications')->insertUsing(
-            ['user_id', 'national_id', 'address', 'statement', 'status', 'reviewed_at', 'created_at', 'updated_at'],
+            ['user_id', 'national_id', 'address', 'statement', 'status', 'reviewed_at', 'reviewed_by', 'created_at', 'updated_at'],
             DB::table('users')
                 ->join('roles', 'users.role_id', '=', 'roles.id')
                 ->where('roles.slug', 'host')
                 ->selectRaw(
-                    "users.id, 'grandfathered', 'grandfathered', 'Existing host before verification was introduced', 'approved', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP"
+                    "users.id, NULL, NULL, 'Legacy host (grandfathered before verification was introduced)', 'legacy', NULL, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP"
                 )
         );
     }
