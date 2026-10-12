@@ -77,29 +77,43 @@ class UserProfileController extends Controller
                         : null,
                     'total_host_ratings' => (int) ($user->total_host_ratings ?? 0),
                 ],
-                'contact_info' => $this->canViewContact($request, $user)
-                    ? [
-                        'email' => $user->email,
-                        'phone_number' => $user->phone_number,
-                    ]
-                    : null,
+                'contact_info' => $this->contactInfoFor($request, $user),
             ],
         ]);
     }
 
-    private function canViewContact(Request $request, User $user): bool
+    /**
+     * Contact details a viewer may see, resolved per field. Null when none.
+     *
+     * Owner and privileged roles (admin/support/super_admin) always see both
+     * fields. Everyone else sees a field only when the owner opted in
+     * (users.show_email_publicly / show_phone_publicly). Both columns default
+     * to false, so a missing flag hides the field — fail-closed.
+     *
+     * @return array{email: ?string, phone_number: ?string}|null
+     */
+    private function contactInfoFor(Request $request, User $user): ?array
     {
         $viewer = $request->user();
 
-        if (! $viewer) {
-            return false;
+        $isSelf = $viewer
+            && (int) $viewer->getAuthIdentifier() === (int) $user->getAuthIdentifier();
+        $isPrivileged = $viewer
+            && in_array($viewer->role->slug ?? null, ['admin', 'support', 'super_admin'], true);
+
+        $showAll = $isSelf || $isPrivileged;
+
+        $email = ($showAll || $user->show_email_publicly) ? $user->email : null;
+        $phone = ($showAll || $user->show_phone_publicly) ? $user->phone_number : null;
+
+        if ($email === null && $phone === null) {
+            return null;
         }
 
-        if ((int) $viewer->getAuthIdentifier() === (int) $user->getAuthIdentifier()) {
-            return true;
-        }
-
-        return in_array($viewer->role->slug ?? null, ['admin', 'support', 'super_admin'], true);
+        return [
+            'email' => $email,
+            'phone_number' => $phone,
+        ];
     }
 
     /**

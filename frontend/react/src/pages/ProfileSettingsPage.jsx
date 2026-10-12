@@ -38,6 +38,8 @@ function ProfileSettingsPage() {
         last_name: currentUser.last_name || "",
         phone_number: currentUser.phone_number || "",
         country: currentUser.country || "",
+        show_email_publicly: !!currentUser.show_email_publicly,
+        show_phone_publicly: !!currentUser.show_phone_publicly,
     });
 
     // Status state
@@ -91,8 +93,8 @@ function ProfileSettingsPage() {
     // Handlers — form
     // =========================================
     function handleChange(e) {
-        const { name, value } = e.target;
-        setFormData((prev) => ({ ...prev, [name]: value }));
+        const { name, value, type, checked } = e.target;
+        setFormData((prev) => ({ ...prev, [name]: type === "checkbox" ? checked : value }));
 
         // Clear field error on change
         if (fieldErrors[name]) {
@@ -142,6 +144,8 @@ function ProfileSettingsPage() {
             last_name: currentUser.last_name || "",
             phone_number: currentUser.phone_number || "",
             country: currentUser.country || "",
+            show_email_publicly: !!currentUser.show_email_publicly,
+            show_phone_publicly: !!currentUser.show_phone_publicly,
         });
         setFieldErrors({});
         setError("");
@@ -495,6 +499,42 @@ function ProfileSettingsPage() {
                             {fieldErrors.country && (
                                 <div className="invalid-feedback">{fieldErrors.country[0]}</div>
                             )}
+                        </div>
+
+                        <div className="mb-3">
+                            <label className="form-label d-block">Contact visibility</label>
+                            <p className="text-muted small mb-2">
+                                Choose what other signed-in users can see on your public profile.
+                                Both are off by default.
+                            </p>
+                            <div className="form-check form-switch mb-2">
+                                <input
+                                    className="form-check-input"
+                                    type="checkbox"
+                                    role="switch"
+                                    id="show_email_publicly"
+                                    name="show_email_publicly"
+                                    checked={formData.show_email_publicly}
+                                    onChange={handleChange}
+                                />
+                                <label className="form-check-label" htmlFor="show_email_publicly">
+                                    Show my email on my public profile
+                                </label>
+                            </div>
+                            <div className="form-check form-switch">
+                                <input
+                                    className="form-check-input"
+                                    type="checkbox"
+                                    role="switch"
+                                    id="show_phone_publicly"
+                                    name="show_phone_publicly"
+                                    checked={formData.show_phone_publicly}
+                                    onChange={handleChange}
+                                />
+                                <label className="form-check-label" htmlFor="show_phone_publicly">
+                                    Show my phone number on my public profile
+                                </label>
+                            </div>
                         </div>
 
                         <div className="d-flex gap-2">

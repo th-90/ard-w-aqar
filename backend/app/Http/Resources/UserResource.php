@@ -68,6 +68,12 @@ class UserResource extends JsonResource
                 || ($this->rent_businesses_count ?? 0) > 0
             ),
             'email_verified' => $this->email_verified_at !== null,
+            // The owner's own contact-visibility choices. Only meaningful to the
+            // owner (drives the settings switches) so it rides the withContact()
+            // gate like has_password — a public profile has no use for it, and
+            // exposing which fields someone hid is itself a small signal.
+            'show_email_publicly' => $this->hideContact ? null : (bool) $this->show_email_publicly,
+            'show_phone_publicly' => $this->hideContact ? null : (bool) $this->show_phone_publicly,
             // Drives the "choose a password" prompt for social-only accounts.
             // Gated behind withContact(): on a public profile this would say
             // how the account authenticates, which is nobody else's business.

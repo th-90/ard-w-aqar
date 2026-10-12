@@ -28,6 +28,8 @@ class User extends Authenticatable
         'email',
         'password',
         'role_id',
+        'show_email_publicly',
+        'show_phone_publicly',
     ];
 
     /**
@@ -52,6 +54,8 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'password_set_at' => 'datetime',
+            'show_email_publicly' => 'boolean',
+            'show_phone_publicly' => 'boolean',
         ];
     }
 

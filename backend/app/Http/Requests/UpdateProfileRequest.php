@@ -66,6 +66,19 @@ class UpdateProfileRequest extends FormRequest
                 'string',
                 'max:255',
             ],
+
+            // Opt-in contact visibility on the public profile. Optional: if the
+            // client omits them, the stored value is left untouched (the update
+            // path only writes keys present in the request).
+            'show_email_publicly' => [
+                'sometimes',
+                'boolean',
+            ],
+
+            'show_phone_publicly' => [
+                'sometimes',
+                'boolean',
+            ],
         ];
     }
 

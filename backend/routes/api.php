@@ -147,7 +147,8 @@ Route::middleware(['auth:api', 'throttle:300,1'])->group(function () {
     // =========================================
     // User Profile route (auth required)
     // =========================================
-    Route::get('/users/{id}/profile', [UserProfileController::class, 'show']);
+    Route::get('/users/{id}/profile', [UserProfileController::class, 'show'])
+        ->middleware('throttle:profile-contact');
 
     // =========================================
     // All My Properties routes (combined + stats)

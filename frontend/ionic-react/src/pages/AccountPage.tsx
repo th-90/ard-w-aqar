@@ -14,6 +14,7 @@ import {
   IonPage,
   IonSpinner,
   IonTitle,
+  IonToggle,
   IonToolbar,
   useIonRouter,
 } from '@ionic/react'
@@ -50,6 +51,8 @@ type UserWithMeta = User & {
   created_at?: string
   phone_number?: string
   country?: string
+  show_email_publicly?: boolean
+  show_phone_publicly?: boolean
 }
 
 const BRAND_GRADIENT = 'linear-gradient(135deg, #2563eb, #6366f1)'
@@ -119,6 +122,8 @@ function EditProfileSheet({ open, onClose, user, onSaved }: EditProfileSheetProp
   const [lastName, setLastName] = useState(user?.last_name ?? '')
   const [phone, setPhone] = useState(user?.phone_number ?? user?.phone ?? '')
   const [country, setCountry] = useState(user?.country ?? '')
+  const [showEmailPublicly, setShowEmailPublicly] = useState(user?.show_email_publicly ?? false)
+  const [showPhonePublicly, setShowPhonePublicly] = useState(user?.show_phone_publicly ?? false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [saved, setSaved] = useState(false)
@@ -129,6 +134,8 @@ function EditProfileSheet({ open, onClose, user, onSaved }: EditProfileSheetProp
     setLastName(user?.last_name ?? '')
     setPhone(user?.phone_number ?? user?.phone ?? '')
     setCountry(user?.country ?? '')
+    setShowEmailPublicly(user?.show_email_publicly ?? false)
+    setShowPhonePublicly(user?.show_phone_publicly ?? false)
     setError('')
     setSaving(false)
     setSaved(false)
@@ -152,6 +159,8 @@ function EditProfileSheet({ open, onClose, user, onSaved }: EditProfileSheetProp
         last_name: lastName.trim(),
         phone_number: phone.trim(),
         country: country.trim(),
+        show_email_publicly: showEmailPublicly,
+        show_phone_publicly: showPhonePublicly,
       })
       setSaved(true)
       onSaved()
@@ -311,6 +320,44 @@ function EditProfileSheet({ open, onClose, user, onSaved }: EditProfileSheetProp
                 onIonInput={(e) => setCountry(String(e.detail.value ?? ''))}
               />
             </IonItem>
+
+            <div style={{ marginTop: 18, marginBottom: 4 }}>
+              <p style={{ color: 'var(--awa-text-muted)', fontSize: 13, margin: '0 0 8px' }}>
+                Contact visibility — choose what other signed-in users can see on your
+                public profile. Both are off by default.
+              </p>
+
+              <IonItem
+                style={{
+                  '--border-radius': '14px',
+                  '--background': 'var(--awa-card-bg, #f8fafc)',
+                  '--border-color': 'var(--awa-border, #dae0e9)',
+                  marginBottom: '10px',
+                } as CSSProperties}
+              >
+                <IonLabel>Show my email on my public profile</IonLabel>
+                <IonToggle
+                  checked={showEmailPublicly}
+                  disabled={saving}
+                  onIonChange={(e) => setShowEmailPublicly(e.detail.checked)}
+                />
+              </IonItem>
+
+              <IonItem
+                style={{
+                  '--border-radius': '14px',
+                  '--background': 'var(--awa-card-bg, #f8fafc)',
+                  '--border-color': 'var(--awa-border, #dae0e9)',
+                } as CSSProperties}
+              >
+                <IonLabel>Show my phone number on my public profile</IonLabel>
+                <IonToggle
+                  checked={showPhonePublicly}
+                  disabled={saving}
+                  onIonChange={(e) => setShowPhonePublicly(e.detail.checked)}
+                />
+              </IonItem>
+            </div>
 
             {error && (
               <div

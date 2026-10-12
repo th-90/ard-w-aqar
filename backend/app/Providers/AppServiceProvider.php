@@ -61,6 +61,18 @@ class AppServiceProvider extends ServiceProvider
             );
         });
 
+        // Public profile reads now disclose opted-in contact details, so this
+        // endpoint is the one place an authenticated account could sweep ids to
+        // harvest email/phone. The group's throttle:300,1 is keyed per user id,
+        // which gives every account its own generous bucket; this adds a tighter
+        // per user+IP cap specifically to blunt enumeration. See
+        // audits/2026-10-12-security-expert-profile-contact-exposure.md.
+        RateLimiter::for('profile-contact', function (Request $request): Limit {
+            return Limit::perMinute(60)->by(
+                'user:'.($request->user()?->getAuthIdentifier() ?? 'anon').'|'.$request->ip()
+            );
+        });
+
         RateLimiter::for('email-verification', function (Request $request): Limit {
             return Limit::perMinute(3)->by(
                 'user:'.($request->user()?->getAuthIdentifier() ?? $request->ip())

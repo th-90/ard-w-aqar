@@ -120,7 +120,7 @@ class AuthController extends Controller
         $data = $request->validated();
 
         // Whitelist the allowed fields as a defense-in-depth measure
-        $allowedFields = ['first_name', 'middle_name', 'last_name', 'phone_number', 'country'];
+        $allowedFields = ['first_name', 'middle_name', 'last_name', 'phone_number', 'country', 'show_email_publicly', 'show_phone_publicly'];
         $updateData = array_intersect_key($data, array_flip($allowedFields));
 
         if (! empty($updateData)) {
