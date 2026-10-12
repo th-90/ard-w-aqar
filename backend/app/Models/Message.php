@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -28,6 +29,7 @@ class Message extends Model
         return [
             'read_at' => 'datetime',
             'created_at' => 'datetime',
+            'hidden_at' => 'datetime',
         ];
     }
 
@@ -39,5 +41,23 @@ class Message extends Model
     public function sender(): BelongsTo
     {
         return $this->belongsTo(User::class, 'sender_id');
+    }
+
+    /**
+     * The moderator who hid the message, if any.
+     */
+    public function hiddenBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'hidden_by');
+    }
+
+    /**
+     * Messages a participant may see. A moderator-hidden message is excluded
+     * from the feed, previews and unread counts but retained in the DB for
+     * evidence (security-expert Finding 8).
+     */
+    public function scopeVisible(Builder $query): Builder
+    {
+        return $query->whereNull('hidden_at');
     }
 }

@@ -2,17 +2,20 @@
 
 use App\Http\Controllers\Api\AllMyPropertiesController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\BlockController;
 use App\Http\Controllers\Api\BookingController;
 use App\Http\Controllers\Api\ConversationController;
 use App\Http\Controllers\Api\EmailVerificationController;
 use App\Http\Controllers\Api\FavouriteController;
 use App\Http\Controllers\Api\HostVerificationController;
+use App\Http\Controllers\Api\ModerationController;
 use App\Http\Controllers\Api\PasswordResetController;
 use App\Http\Controllers\Api\ProfilePictureController;
 use App\Http\Controllers\Api\PropertyPhotoController;
 use App\Http\Controllers\Api\RatingController;
 use App\Http\Controllers\Api\RentBusinessController;
 use App\Http\Controllers\Api\RentPersonalController;
+use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\SaleController;
 use App\Http\Controllers\Api\SetPasswordController;
 use App\Http\Controllers\Api\SocialAuthController;
@@ -98,7 +101,7 @@ Route::get('/auth/email/verify/{token}', [EmailVerificationController::class, 'v
 // PROTECTED ROUTES - require authentication
 // =========================================
 
-Route::middleware(['auth:api', 'throttle:300,1'])->group(function () {
+Route::middleware(['auth:api', 'not-suspended', 'throttle:300,1'])->group(function () {
 
     // =========================================
     // Auth routes
@@ -238,6 +241,19 @@ Route::middleware(['auth:api', 'throttle:300,1'])->group(function () {
     Route::post('/conversations/{conversation}/read', [ConversationController::class, 'markRead']);
 
     // =========================================
+    // Report & block routes (ROADMAP 12.8)
+    // =========================================
+    // A block is only available against someone you already share a
+    // conversation with; a report targets a conversation, message, or user.
+    Route::get('/blocks', [BlockController::class, 'index']);
+    Route::post('/blocks', [BlockController::class, 'store'])
+        ->middleware('throttle:chat-send');
+    Route::delete('/blocks/{userId}', [BlockController::class, 'destroy']);
+
+    Route::post('/reports', [ReportController::class, 'store'])
+        ->middleware('throttle:chat-send');
+
+    // =========================================
     // Admin routes (stricter rate limit)
     // =========================================
     Route::middleware('throttle:60,1')->group(function () {
@@ -250,5 +266,11 @@ Route::middleware(['auth:api', 'throttle:300,1'])->group(function () {
         Route::get('/admin/host-verifications', [HostVerificationController::class, 'index']);
         Route::post('/admin/host-verifications/{id}/approve', [HostVerificationController::class, 'approve']);
         Route::post('/admin/host-verifications/{id}/reject', [HostVerificationController::class, 'reject']);
+
+        // Chat moderation queue (read: staff; act: admin/super_admin)
+        Route::get('/admin/reports', [ModerationController::class, 'index']);
+        Route::post('/admin/reports/{id}/resolve', [ModerationController::class, 'resolve']);
+        Route::post('/admin/users/{userId}/suspend', [ModerationController::class, 'suspend']);
+        Route::delete('/admin/users/{userId}/suspend', [ModerationController::class, 'unsuspend']);
     });
 });

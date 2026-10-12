@@ -1,6 +1,7 @@
 <?php
 
 use App\Exceptions\SocialAuthException;
+use App\Http\Middleware\EnsureUserIsNotSuspended;
 use App\Http\Middleware\ForceHttps;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -16,6 +17,12 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->append(ForceHttps::class);
+
+        // A suspended account is refused on every authenticated request, so a
+        // token minted before the suspension cannot be used afterwards.
+        $middleware->alias([
+            'not-suspended' => EnsureUserIsNotSuspended::class,
+        ]);
 
         // For API requests, return 401 JSON instead of attempting
         // to redirect to a "login" route (which doesn't exist).

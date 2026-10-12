@@ -298,9 +298,17 @@ open path cut from v1 (Finding 1/3a); cancelled booking = hard read-only stop
 Implementation requirements applied: server-derived non-fillable identity/morph
 keys (Finding 4); uniform 404 for non-participants (Finding 5); server-side
 clamps (Finding 6); explicit counterpart whitelist, no `UserResource` (Finding 7);
-`chat-start` limiter (Finding 2). **Still open:** report/block + moderation (12.8)
-before the open path ships; per-user limits remain evadable via cheap accounts
-(Finding 9) — IP-keyed limits / verified-email gate not yet added.
+`chat-start` limiter (Finding 2).
+
+**12.8 shipped 2026-10-12** (report/block + moderation + suspension). Re-review:
+`audits/2026-10-12-security-expert-chat-report-block-moderation-threat-model.md`.
+**The open path is still NOT safe to flip.** Report/block narrows Finding 9 but
+does not close it: the remaining controls are IP-keyed start limits (now added)
+and a **verified-email gate (still missing — email verification is nudge-only)**.
+`chat.open_contact_enabled` stays **false**; see the corrected warning in
+`backend/config/chat.php`. User decisions recorded: `support` may read reported
+message bodies (deviates from the host-verification PII rule — deliberate);
+"Suspend user" included as a moderation action (touches auth).
 
 | # | Task | Notes |
 |---|------|-------|
@@ -311,7 +319,7 @@ before the open path ships; per-user limits remain evadable via cheap accounts
 | 12.5 | ✅ Feature tests: authz, IDOR, self-message, length cap, XSS-as-text, rate limit, booking gate, read-only | 21 tests, each rejection path |
 | 12.6 | ✅ Web: renter inbox + thread UI; host inbox + thread | `DashboardMessagesPage` (2 tabs), `ConversationPage` (10s id-cursor poll), `chatService`, nav link, "Message host" on confirmed/completed booking cards. Follow-up: nav unread badge (endpoint exists, not yet polled in layout) |
 | 12.7 | [later] Ionic: renter inbox + thread | after web complete |
-| 12.8 | [Phase 2] report/block + moderation gate for pre-booking contact | P4 dependency; flips `chat.open_contact_enabled` |
+| 12.8 | ✅ report/block + moderation queue + suspension | `blocks`/`reports`/`moderation_actions` tables; `BlockController`/`ReportController`/`ModerationController`; `not-suspended` middleware + login check; IP-keyed `chat-start` limit + distinct-host cap; web report/block controls + admin queue section. **Does NOT flip `chat.open_contact_enabled`** — verified-email gate still missing |
 | 12.9 | [Phase 3] real-time transport, push, attachments | new infra; separate decision |
 
 ## 🔐 P6 — FINAL LAUNCH CLEANUP (last)
@@ -339,7 +347,15 @@ Nothing here is urgent and none of it blocks day-to-day development. All of it i
 
 ## 🎯 NEXT ACTION ON RESUME
 
-1. **P4 social auth (10.7) — Apple is the only thing left on the web side.**
+1. **Chat 12.8 (report/block + moderation) — ✅ shipped 2026-10-12.** Backend
+   (blocks/reports/moderation_actions, `BlockController`/`ReportController`/
+   `ModerationController`, `not-suspended` middleware, IP-keyed start limit +
+   distinct-host cap) and web (report/block controls in `ConversationPage`,
+   admin "Reported Content" queue in `DashboardAdminPage`). 23 new tests; full
+   suite 280 green. **`chat.open_contact_enabled` stays false** — the
+   verified-email gate is still missing (see the P5.1 security-gate note).
+   Remaining chat work: **12.7 Ionic chat UI** (after web), nav unread badge.
+2. **P4 social auth (10.7) — Apple is the only thing left on the web side.**
    10.1–10.6 are done, Ionic is deferred to P6 deep links, and **Google web is
    live-verified** against a real client: real consent round-trip, real Google
    JWKS, real token exchange, and the full set-password round-trip confirmed on
@@ -399,5 +415,5 @@ Nothing here is urgent and none of it blocks day-to-day development. All of it i
    Now fixed, and `social:check` exists precisely so the next provider does not
    need a human to guess whether it is wired up.
 
-2. Web/mobile perf batch: ✅ web done (route code-splitting, hero video 19.6→6.2 MB, image compression, listing filter indexes). Remaining: Ionic bundle trim (modulepreload/Ionic overlay chunk), ratings caching (deferred).
-3. Remaining hardening: env-based baseURLs, logo PNG, and non-demo test-data cleanup. Demo credential removal is the final P6 launch task.
+3. Web/mobile perf batch: ✅ web done (route code-splitting, hero video 19.6→6.2 MB, image compression, listing filter indexes). Remaining: Ionic bundle trim (modulepreload/Ionic overlay chunk), ratings caching (deferred).
+4. Remaining hardening: env-based baseURLs, logo PNG, and non-demo test-data cleanup. Demo credential removal is the final P6 launch task.

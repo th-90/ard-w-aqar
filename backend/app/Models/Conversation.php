@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -26,6 +27,7 @@ class Conversation extends Model
     {
         return [
             'last_message_at' => 'datetime',
+            'closed_at' => 'datetime',
         ];
     }
 
@@ -77,6 +79,23 @@ class Conversation extends Model
         return $this->hasOne(Message::class)->latestOfMany();
     }
 
+    /**
+     * The latest message a participant may see — a moderator-hidden message is
+     * skipped so the inbox preview falls back to the previous visible one.
+     */
+    public function latestVisibleMessage(): HasOne
+    {
+        return $this->hasOne(Message::class)->whereNull('hidden_at')->latestOfMany();
+    }
+
+    /**
+     * The moderator who closed the thread, if any.
+     */
+    public function closer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'closed_by');
+    }
+
     // =========================================
     // Helpers
     // =========================================
@@ -100,12 +119,21 @@ class Conversation extends Model
     }
 
     /**
-     * A thread is read-only once its anchoring booking is cancelled. A
-     * cancelled booking must not leave a live channel (security-expert
-     * Finding 3b; user decision 2026-10-12: "read-only — hard stop").
+     * A thread is read-only when a moderator has closed it, or when its
+     * anchoring booking was cancelled. A cancelled booking must not leave a
+     * live channel (security-expert Finding 3b; user decision 2026-10-12:
+     * "read-only — hard stop").
+     *
+     * A block between the participants is ALSO read-only, but that check is
+     * applied by the controller (ConversationController::isReadOnlyFor) so the
+     * inbox can resolve it once for the whole page instead of per row.
      */
     public function isReadOnly(): bool
     {
+        if ($this->closed_at !== null) {
+            return true;
+        }
+
         if ($this->booking_id === null) {
             return false;
         }
@@ -113,5 +141,21 @@ class Conversation extends Model
         $booking = $this->relationLoaded('booking') ? $this->booking : $this->booking()->first();
 
         return $booking !== null && $booking->status === 'cancelled';
+    }
+
+    /**
+     * Whether the two given users share at least one conversation. Used to
+     * gate blocking and user reports (there is no user-search surface).
+     */
+    public static function existsBetween(int $a, int $b): bool
+    {
+        return static::query()
+            ->where(function (Builder $q) use ($a, $b) {
+                $q->where('host_id', $a)->where('initiator_id', $b);
+            })
+            ->orWhere(function (Builder $q) use ($a, $b) {
+                $q->where('host_id', $b)->where('initiator_id', $a);
+            })
+            ->exists();
     }
 }

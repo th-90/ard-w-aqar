@@ -77,10 +77,15 @@ class AppServiceProvider extends ServiceProvider
         // so it is capped tightly per user. See
         // audits/2026-10-12-security-expert-in-app-chat-threat-model.md
         // (Finding 2).
-        RateLimiter::for('chat-start', function (Request $request): Limit {
-            return Limit::perMinute(10)->by(
-                'user:'.($request->user()?->getAuthIdentifier() ?? $request->ip())
-            );
+        RateLimiter::for('chat-start', function (Request $request): array {
+            return [
+                Limit::perMinute(10)->by(
+                    'user:'.($request->user()?->getAuthIdentifier() ?? $request->ip())
+                ),
+                // IP-keyed so a farm of cheap accounts on one host cannot evade
+                // the per-account limit (security-expert Finding 9).
+                Limit::perMinute(30)->by('ip:'.$request->ip()),
+            ];
         });
 
         // Chat: message flood / harassment / phishing-volume control.

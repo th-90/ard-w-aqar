@@ -41,6 +41,8 @@ class User extends Authenticatable
         'password',
         'remember_token',
         'password_set_at',
+        'suspended_at',
+        'suspension_reason',
     ];
 
     /**
@@ -56,6 +58,7 @@ class User extends Authenticatable
             'password_set_at' => 'datetime',
             'show_email_publicly' => 'boolean',
             'show_phone_publicly' => 'boolean',
+            'suspended_at' => 'datetime',
         ];
     }
 
@@ -168,5 +171,30 @@ class User extends Authenticatable
     public function conversationsAsInitiator(): HasMany
     {
         return $this->hasMany(Conversation::class, 'initiator_id');
+    }
+
+    /**
+     * Whether this account is suspended (ROADMAP 12.8). A suspended account
+     * cannot sign in and its existing tokens are revoked.
+     */
+    public function isSuspended(): bool
+    {
+        return $this->suspended_at !== null;
+    }
+
+    /**
+     * Users this account has blocked.
+     */
+    public function blocksMade(): HasMany
+    {
+        return $this->hasMany(Block::class, 'blocker_id');
+    }
+
+    /**
+     * Users who have blocked this account.
+     */
+    public function blocksReceived(): HasMany
+    {
+        return $this->hasMany(Block::class, 'blocked_id');
     }
 }

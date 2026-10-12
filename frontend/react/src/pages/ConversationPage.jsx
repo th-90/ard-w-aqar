@@ -1,12 +1,21 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { FaArrowLeft, FaUserCircle, FaMapMarkerAlt } from "react-icons/fa";
+import {
+  FaArrowLeft,
+  FaUserCircle,
+  FaMapMarkerAlt,
+  FaEllipsisV,
+  FaFlag,
+  FaBan,
+} from "react-icons/fa";
 import {
   getConversation,
   getMessages,
   sendMessage,
   markConversationRead,
 } from "../services/chatService";
+import ReportModal from "../components/ReportModal";
+import BlockConfirmModal from "../components/BlockConfirmModal";
 
 const POLL_MS = 10000;
 const PAGE_LIMIT = 50;
@@ -54,6 +63,11 @@ function ConversationPage() {
   const [body, setBody] = useState("");
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState("");
+
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [showReport, setShowReport] = useState(false);
+  const [showBlock, setShowBlock] = useState(false);
+  const [notice, setNotice] = useState("");
 
   const newestIdRef = useRef(null);
   const bottomRef = useRef(null);
@@ -171,6 +185,12 @@ function ConversationPage() {
         Back to messages
       </button>
 
+      {notice && (
+        <div className="alert alert-success py-2" style={{ fontSize: "14px" }}>
+          {notice}
+        </div>
+      )}
+
       {loading ? (
         <div className="text-center py-5">
           <div className="spinner-border text-primary" role="status">
@@ -222,6 +242,51 @@ function ConversationPage() {
                 </span>
               )}
             </div>
+
+            {counterpart && (
+              <div className="ms-auto position-relative">
+                <button
+                  type="button"
+                  className="btn btn-link text-secondary p-1"
+                  aria-label="Conversation actions"
+                  aria-haspopup="menu"
+                  aria-expanded={menuOpen}
+                  onClick={() => setMenuOpen((open) => !open)}
+                >
+                  <FaEllipsisV />
+                </button>
+                {menuOpen && (
+                  <div
+                    role="menu"
+                    className="bg-white border rounded shadow-sm position-absolute end-0 mt-1"
+                    style={{ zIndex: 20, minWidth: "160px" }}
+                  >
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="btn btn-link text-decoration-none text-dark d-flex align-items-center gap-2 w-100 text-start px-3 py-2"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        setShowReport(true);
+                      }}
+                    >
+                      <FaFlag className="text-danger" /> Report
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="btn btn-link text-decoration-none text-dark d-flex align-items-center gap-2 w-100 text-start px-3 py-2"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        setShowBlock(true);
+                      }}
+                    >
+                      <FaBan className="text-danger" /> Block
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Messages */}
@@ -267,7 +332,7 @@ function ConversationPage() {
           <div className="card-footer bg-white">
             {readOnly ? (
               <div className="alert alert-secondary mb-0 py-2" style={{ fontSize: "14px" }}>
-                This conversation is read-only because the booking was cancelled.
+                This conversation is read-only. You can no longer send messages.
               </div>
             ) : (
               <form onSubmit={handleSend} className="d-flex gap-2 align-items-start">
@@ -306,6 +371,30 @@ function ConversationPage() {
             )}
           </div>
         </div>
+      )}
+
+      {showReport && counterpart && (
+        <ReportModal
+          reportableType="conversation"
+          reportableId={conversation.id}
+          onClose={() => setShowReport(false)}
+          onSubmitted={() => {
+            setShowReport(false);
+            setNotice("Thanks — your report has been sent to our moderation team.");
+          }}
+        />
+      )}
+
+      {showBlock && counterpart && (
+        <BlockConfirmModal
+          userId={counterpart.id}
+          name={counterpartName(counterpart)}
+          onClose={() => setShowBlock(false)}
+          onBlocked={() => {
+            setShowBlock(false);
+            navigate("/dashboard/messages");
+          }}
+        />
       )}
     </section>
   );

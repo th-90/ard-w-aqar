@@ -12,6 +12,11 @@ import {
   approveHostVerification,
   rejectHostVerification,
 } from "../services/hostVerificationService";
+import {
+  getReports,
+  resolveReport,
+  suspendUser,
+} from "../services/moderationService";
 import { getToken } from "../api/axiosClient";
 import { useAuth } from "../contexts/AuthContext";
 import "../assets/css/pages/DashboardAdminPage.css";
@@ -62,6 +67,18 @@ function DashboardAdminPage() {
   const [rejectReason, setRejectReason] = useState("");
   const [rejectError, setRejectError] = useState("");
 
+  // Moderation queue states (ROADMAP 12.8)
+  const [reports, setReports] = useState([]);
+  const [reportsLoading, setReportsLoading] = useState(true);
+  const [reportsError, setReportsError] = useState("");
+  // In-flight report actions, by id (same Set rationale as verifications).
+  const [reportActionIds, setReportActionIds] = useState(() => new Set());
+  // The report + action awaiting confirmation in the resolve modal.
+  const [resolvingReport, setResolvingReport] = useState(null);
+  const [resolveAction, setResolveAction] = useState("");
+  const [resolveNote, setResolveNote] = useState("");
+  const [resolveError, setResolveError] = useState("");
+
   const navigate = useNavigate();
 
   function setVerificationAction(id, active) {
@@ -73,9 +90,19 @@ function DashboardAdminPage() {
     });
   }
 
+  function setReportAction(id, active) {
+    setReportActionIds((prev) => {
+      const next = new Set(prev);
+      if (active) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  }
+
   useEffect(() => {
     loadUsers();
     loadVerifications();
+    loadReports();
   }, []);
 
   async function loadUsers() {
@@ -104,6 +131,104 @@ function DashboardAdminPage() {
     } finally {
       setVerificationsLoading(false);
     }
+  }
+
+  async function loadReports() {
+    setReportsLoading(true);
+    setReportsError("");
+    try {
+      const data = await getReports();
+      setReports(data.data || data);
+    } catch (err) {
+      console.error("Failed to load reports:", err);
+      setReportsError("Failed to load the moderation queue.");
+    } finally {
+      setReportsLoading(false);
+    }
+  }
+
+  // =========================================
+  // Moderation actions
+  // =========================================
+
+  // Only admin/super_admin may act (mirrors the backend gate).
+  const canResolveReports = ["admin", "super_admin"].includes(currentRole);
+
+  function handleResolveClick(report, action) {
+    setResolvingReport(report);
+    setResolveAction(action);
+    setResolveNote("");
+    setResolveError("");
+  }
+
+  async function handleConfirmResolve() {
+    if (!resolvingReport) return;
+
+    const id = resolvingReport.id;
+    const action = resolveAction;
+    const note = resolveNote.trim();
+
+    if (action === "suspend_user" && !note) {
+      setResolveError("A reason is required to suspend a user.");
+      return;
+    }
+
+    setReportAction(id, true);
+    setResolveError("");
+    try {
+      if (action === "suspend_user") {
+        const userId = reportedUserId(resolvingReport);
+        if (!userId) {
+          setResolveError("This report has no single reported user to suspend.");
+          return;
+        }
+        const response = await suspendUser(userId, note);
+        setSuccess(response.message || "User suspended.");
+      } else {
+        const response = await resolveReport(id, action, note || undefined);
+        setSuccess(response.message || "Report resolved.");
+      }
+      setResolvingReport(null);
+      setResolveNote("");
+      await loadReports();
+      setTimeout(() => setSuccess(""), 3000);
+    } catch (err) {
+      console.error("Failed to resolve report:", err);
+      setResolveError(
+        err.response?.data?.message || "Failed to resolve the report."
+      );
+    } finally {
+      setReportAction(id, false);
+    }
+  }
+
+  // The single user a report is about, when there is one. A conversation
+  // report has two parties, so it offers no suspend action.
+  function reportedUserId(report) {
+    const target = report?.target;
+    if (!target) return null;
+    // A message report is about its sender. Never offer to suspend the reporter
+    // (a self-report would otherwise point the action at the reporter).
+    if (target.type === "message") {
+      if (target.sender_id && target.sender_id === report.reporter?.id) {
+        return null;
+      }
+      return target.sender_id || null;
+    }
+    if (target.type === "user") return target.id || null;
+    return null;
+  }
+
+  function targetSummary(report) {
+    const target = report?.target;
+    if (!target) return "—";
+    if (target.type === "message") {
+      return `Message: "${(target.body || "").slice(0, 120)}"`;
+    }
+    if (target.type === "conversation") {
+      return `Conversation #${target.id}`;
+    }
+    return `User: ${target.first_name || ""} ${target.last_name || ""}`.trim();
   }
 
   async function handleApproveVerification(id) {
@@ -451,6 +576,209 @@ function DashboardAdminPage() {
           </ul>
         )}
       </div>
+
+      {/* ======================== Reported Content ======================== */}
+      <div className="mt-5">
+        <h3 className="mb-3">Reported Content</h3>
+
+        {reportsError && <div className="admin-error">{reportsError}</div>}
+
+        {reportsLoading ? (
+          <div className="admin-loading">
+            <div className="spinner-border text-primary" role="status">
+              <span className="visually-hidden">Loading...</span>
+            </div>
+            <p className="mt-3">Loading reports...</p>
+          </div>
+        ) : reports.length === 0 ? (
+          <div className="admin-empty-state">No reports.</div>
+        ) : (
+          <ul className="list-group admin-user-list">
+            {reports.map((report) => (
+              <li key={report.id} className="list-group-item">
+                <div className="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                  <div className="admin-user-info">
+                    <div className="admin-user-avatar">
+                      {report.reporter?.first_name?.charAt(0) || "U"}
+                    </div>
+                    <div className="admin-user-details">
+                      <div className="admin-user-name">
+                        {report.reporter?.first_name} {report.reporter?.last_name}
+                      </div>
+                      <div className="admin-user-email">
+                        reported {report.target?.type || "content"}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="d-flex align-items-center gap-2">
+                    <span className={`admin-role-badge ${report.status}`}>
+                      {report.status.replace(/\b\w/g, (c) => c.toUpperCase())}
+                    </span>
+
+                    {report.status === "open" && canResolveReports && (
+                      <>
+                        <button
+                          onClick={() => handleResolveClick(report, "dismiss")}
+                          className="btn btn-outline-secondary btn-sm"
+                          disabled={reportActionIds.has(report.id)}
+                        >
+                          Dismiss
+                        </button>
+                        {report.target?.type === "message" && (
+                          <button
+                            onClick={() =>
+                              handleResolveClick(report, "hide_message")
+                            }
+                            className="btn btn-outline-warning btn-sm"
+                            disabled={reportActionIds.has(report.id)}
+                          >
+                            Hide message
+                          </button>
+                        )}
+                        {(report.target?.type === "message" ||
+                          report.target?.type === "conversation") && (
+                          <button
+                            onClick={() =>
+                              handleResolveClick(report, "close_conversation")
+                            }
+                            className="btn btn-outline-danger btn-sm"
+                            disabled={reportActionIds.has(report.id)}
+                          >
+                            Close thread
+                          </button>
+                        )}
+                        {reportedUserId(report) && (
+                          <button
+                            onClick={() =>
+                              handleResolveClick(report, "suspend_user")
+                            }
+                            className="btn btn-outline-danger btn-sm"
+                            disabled={reportActionIds.has(report.id)}
+                          >
+                            Suspend user
+                          </button>
+                        )}
+                      </>
+                    )}
+                  </div>
+                </div>
+
+                <div className="mt-2 small text-muted">
+                  <div>
+                    <strong>Reason:</strong>{" "}
+                    {report.reason.replace(/_/g, " ")}
+                  </div>
+                  <div>
+                    <strong>Target:</strong> {targetSummary(report)}
+                  </div>
+                  {report.details && (
+                    <div>
+                      <strong>Details:</strong> {report.details}
+                    </div>
+                  )}
+                  {report.status !== "open" && report.reviewer && (
+                    <div>
+                      <strong>Reviewed by:</strong> {report.reviewer.first_name}{" "}
+                      {report.reviewer.last_name}
+                    </div>
+                  )}
+                  {report.resolution_note && (
+                    <div>
+                      <strong>Note:</strong> {report.resolution_note}
+                    </div>
+                  )}
+                  <div>
+                    <strong>Reported:</strong>{" "}
+                    {report.created_at
+                      ? new Date(report.created_at).toLocaleString()
+                      : "—"}
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      {/* ======================== Resolve Report Modal ======================== */}
+      {resolvingReport && (
+        <div
+          style={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: "rgba(0, 0, 0, 0.5)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            zIndex: 1000,
+          }}
+        >
+          <div
+            style={{
+              backgroundColor: "white",
+              borderRadius: "12px",
+              padding: "24px",
+              width: "440px",
+              maxWidth: "90%",
+              boxShadow: "0 4px 16px rgba(0, 0, 0, 0.2)",
+            }}
+          >
+            <h3 style={{ marginBottom: "16px", color: "#212529" }}>
+              {resolveAction === "dismiss" && "Dismiss Report"}
+              {resolveAction === "hide_message" && "Hide Message"}
+              {resolveAction === "close_conversation" && "Close Conversation"}
+              {resolveAction === "suspend_user" && "Suspend User"}
+            </h3>
+            <p style={{ color: "#6c757d", marginBottom: "20px" }}>
+              {targetSummary(resolvingReport)}
+            </p>
+
+            <div className="mb-3">
+              <label className="form-label" style={{ fontWeight: "600" }}>
+                Note {resolveAction === "suspend_user" ? "(required)" : "(optional)"}
+              </label>
+              <textarea
+                className="form-control"
+                rows={3}
+                value={resolveNote}
+                onChange={(e) => setResolveNote(e.target.value)}
+                placeholder={
+                  resolveAction === "suspend_user"
+                    ? "Reason for the suspension (shown to the user)."
+                    : "Internal note for the audit trail."
+                }
+              />
+            </div>
+
+            {resolveError && (
+              <div className="alert alert-danger py-2">{resolveError}</div>
+            )}
+
+            <div className="d-flex justify-content-end gap-2">
+              <button
+                className="btn btn-outline-secondary"
+                onClick={() => setResolvingReport(null)}
+                disabled={reportActionIds.has(resolvingReport.id)}
+              >
+                Cancel
+              </button>
+              <button
+                className="btn btn-danger"
+                onClick={handleConfirmResolve}
+                disabled={reportActionIds.has(resolvingReport.id)}
+              >
+                {reportActionIds.has(resolvingReport.id)
+                  ? "Working..."
+                  : "Confirm"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ======================== Reject Verification Modal ======================== */}
       {rejectingVerification && (

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\MarkConversationReadRequest;
 use App\Http\Requests\StoreConversationRequest;
 use App\Http\Requests\StoreMessageRequest;
+use App\Models\Block;
 use App\Models\Booking;
 use App\Models\Conversation;
 use App\Models\Message;
@@ -80,6 +81,7 @@ class ConversationController extends Controller
         $count = Message::query()
             ->where('sender_id', '!=', $user->id)
             ->whereNull('read_at')
+            ->visible()
             ->whereHas('conversation', function ($q) use ($user) {
                 $q->where('host_id', $user->id)->orWhere('initiator_id', $user->id);
             })
@@ -114,6 +116,16 @@ class ConversationController extends Controller
 
         $hostId = (int) $listing->user_id;
         $bookingId = null;
+
+        // Block overrides every other gate, including the booking gate
+        // (security-expert Finding 4). The reason is deliberately generic so
+        // the blocked party is not told they were blocked.
+        if (Block::existsBetween((int) $user->id, $hostId)) {
+            return response()->json([
+                'message' => 'You cannot start a conversation about this listing.',
+                'reason' => 'contact_unavailable',
+            ], 403);
+        }
 
         $isShortTermPersonal = $type === 'rent_personal'
             && $listing->rental_duration === 'short_term';
@@ -155,6 +167,32 @@ class ConversationController extends Controller
             return $this->conversationResponse($existing, $user, created: false);
         }
 
+        // Distinct-target velocity cap: a slow, wide spray across many hosts
+        // stays under the per-minute throttle but is exactly the harassment
+        // pattern this catches (security-expert Finding 9). Re-opening an
+        // existing thread is free — only a NEW host counts.
+        //
+        // ponytail: no row lock, so two concurrent first-starts can both pass
+        // and exceed the cap by one. The per-minute and per-IP throttles bound
+        // the race; add a lock on the user row if this ever needs to be exact.
+        $cap = (int) config('chat.start_distinct_host_cap', 20);
+        $windowMinutes = (int) config('chat.start_distinct_host_window_minutes', 60);
+
+        if ($cap > 0) {
+            $recentHosts = Conversation::query()
+                ->where('initiator_id', $user->id)
+                ->where('created_at', '>=', now()->subMinutes($windowMinutes))
+                ->distinct()
+                ->pluck('host_id');
+
+            if (! $recentHosts->contains($hostId) && $recentHosts->count() >= $cap) {
+                return response()->json([
+                    'message' => 'You have started too many conversations recently. Please try again later.',
+                    'reason' => 'start_cap_reached',
+                ], 429);
+            }
+        }
+
         try {
             $conversation = new Conversation;
             $conversation->listable_type = $modelClass;
@@ -191,12 +229,14 @@ class ConversationController extends Controller
         $conversation = $this->resolve($request, $id);
         $user = $request->user();
 
-        $conversation->load(['host', 'initiator', 'listable.primaryPhoto', 'latestMessage', 'booking']);
+        $conversation->load(['host', 'initiator', 'listable.primaryPhoto', 'latestVisibleMessage', 'booking']);
         $conversation->loadCount(['messages as unread_count' => function ($q) use ($user) {
-            $q->where('sender_id', '!=', $user->id)->whereNull('read_at');
+            $q->where('sender_id', '!=', $user->id)->whereNull('read_at')->whereNull('hidden_at');
         }]);
 
-        return response()->json(['data' => $this->formatConversation($conversation, $user)]);
+        return response()->json([
+            'data' => $this->formatConversation($conversation, $user, $this->blockedIdsFor($user)),
+        ]);
     }
 
     /**
@@ -213,7 +253,7 @@ class ConversationController extends Controller
         $after = $request->input('after');
         $after = $after === null ? null : max(0, (int) $after);
 
-        $base = Message::query()->where('conversation_id', $conversation->id);
+        $base = Message::query()->where('conversation_id', $conversation->id)->visible();
 
         if ($after !== null) {
             $rows = (clone $base)->where('id', '>', $after)->orderBy('id')->limit($limit)->get();
@@ -251,9 +291,16 @@ class ConversationController extends Controller
         $conversation = $this->resolve($request, $id);
         $user = $request->user();
 
-        if ($conversation->isReadOnly()) {
+        // ponytail: read-only is checked before the transaction, so a block or
+        // cancellation that commits between this check and the insert can let one
+        // message through. Accepted: the window is a single message and the block
+        // takes effect for every subsequent send. Re-checking inside the
+        // transaction only narrows the window (the block can still commit after
+        // it) and would need a custom exception to keep the `reason` field the
+        // tests assert. A real fix needs a lock, which is disproportionate here.
+        if ($this->isReadOnlyFor($conversation, $user)) {
             return response()->json([
-                'message' => 'This conversation is read-only because the booking was cancelled.',
+                'message' => 'This conversation is read-only.',
                 'reason' => 'conversation_read_only',
             ], 403);
         }
@@ -290,7 +337,8 @@ class ConversationController extends Controller
         $query = Message::query()
             ->where('conversation_id', $conversation->id)
             ->where('sender_id', '!=', $user->id)
-            ->whereNull('read_at');
+            ->whereNull('read_at')
+            ->visible();
 
         if ($lastId !== null) {
             $belongs = Message::query()
@@ -316,6 +364,7 @@ class ConversationController extends Controller
             ->where('conversation_id', $conversation->id)
             ->where('sender_id', '!=', $user->id)
             ->whereNull('read_at')
+            ->visible()
             ->count();
 
         return response()->json([
@@ -353,6 +402,44 @@ class ConversationController extends Controller
     }
 
     /**
+     * Whether the thread is read-only for this user: closed by a moderator,
+     * cancelled booking, or a block between the participants.
+     *
+     * Pass $blockedIds (from blockedIdsFor) when formatting a list so the
+     * block check does not query per row.
+     *
+     * @param  array<int, int>|null  $blockedIds
+     */
+    private function isReadOnlyFor(Conversation $conversation, User $user, ?array $blockedIds = null): bool
+    {
+        if ($conversation->isReadOnly()) {
+            return true;
+        }
+
+        $counterpartId = $conversation->counterpartIdFor((int) $user->id);
+
+        if ($blockedIds !== null) {
+            return in_array($counterpartId, $blockedIds, true);
+        }
+
+        return Block::existsBetween((int) $user->id, $counterpartId);
+    }
+
+    /**
+     * Every user id in a block with this user, in either direction. Computed
+     * once per request so the inbox does not query per row.
+     *
+     * @return array<int, int>
+     */
+    private function blockedIdsFor(User $user): array
+    {
+        return array_values(array_unique(array_merge(
+            Block::blockedIdsFor((int) $user->id),
+            Block::blockerIdsFor((int) $user->id),
+        )));
+    }
+
+    /**
      * Shared inbox query for index() and hostIndex().
      */
     private function inbox(Request $request, string $column): JsonResponse
@@ -362,19 +449,28 @@ class ConversationController extends Controller
         $perPage = (int) $request->input('per_page', 20);
         $perPage = max(1, min($perPage, 50));
 
+        // A thread whose counterpart the user has blocked is hidden from their
+        // inbox. The blocked party still sees it (read-only) — the block is
+        // one-directional in visibility, mutual in effect.
+        $blockedByMe = Block::blockedIdsFor((int) $user->id);
+        $counterpartColumn = $column === 'initiator_id' ? 'host_id' : 'initiator_id';
+
         $conversations = Conversation::query()
             ->where($column, $user->id)
-            ->with(['host', 'initiator', 'listable.primaryPhoto', 'latestMessage', 'booking'])
+            ->whereNotIn($counterpartColumn, $blockedByMe)
+            ->with(['host', 'initiator', 'listable.primaryPhoto', 'latestVisibleMessage', 'booking'])
             ->withCount(['messages as unread_count' => function ($q) use ($user) {
-                $q->where('sender_id', '!=', $user->id)->whereNull('read_at');
+                $q->where('sender_id', '!=', $user->id)->whereNull('read_at')->whereNull('hidden_at');
             }])
             ->orderByDesc('last_message_at')
             ->orderByDesc('id')
             ->paginate($perPage);
 
+        $blockedIds = $this->blockedIdsFor($user);
+
         return response()->json([
             'data' => $conversations->getCollection()
-                ->map(fn ($c) => $this->formatConversation($c, $user))
+                ->map(fn ($c) => $this->formatConversation($c, $user, $blockedIds))
                 ->values(),
             'meta' => [
                 'current_page' => $conversations->currentPage(),
@@ -390,14 +486,14 @@ class ConversationController extends Controller
      */
     private function conversationResponse(Conversation $conversation, User $user, bool $created): JsonResponse
     {
-        $conversation->load(['host', 'initiator', 'listable.primaryPhoto', 'latestMessage', 'booking']);
+        $conversation->load(['host', 'initiator', 'listable.primaryPhoto', 'latestVisibleMessage', 'booking']);
         $conversation->loadCount(['messages as unread_count' => function ($q) use ($user) {
-            $q->where('sender_id', '!=', $user->id)->whereNull('read_at');
+            $q->where('sender_id', '!=', $user->id)->whereNull('read_at')->whereNull('hidden_at');
         }]);
 
         return response()->json([
             'message' => $created ? 'Conversation started.' : 'Conversation already exists.',
-            'data' => $this->formatConversation($conversation, $user),
+            'data' => $this->formatConversation($conversation, $user, $this->blockedIdsFor($user)),
         ], $created ? 201 : 200);
     }
 
@@ -408,7 +504,7 @@ class ConversationController extends Controller
      * last_name, profile_picture_url, country) — never UserResource, which
      * can carry email/phone. host_id/initiator_id are not exposed.
      */
-    private function formatConversation(Conversation $conversation, User $user): array
+    private function formatConversation(Conversation $conversation, User $user, ?array $blockedIds = null): array
     {
         $counterpart = (int) $conversation->host_id === (int) $user->id
             ? $conversation->initiator
@@ -417,9 +513,9 @@ class ConversationController extends Controller
         $listing = $conversation->listable;
         $typeString = self::TYPE_STRINGS[$conversation->listable_type] ?? null;
 
-        $lastMessage = $conversation->relationLoaded('latestMessage')
-            ? $conversation->latestMessage
-            : $conversation->latestMessage()->first();
+        $lastMessage = $conversation->relationLoaded('latestVisibleMessage')
+            ? $conversation->latestVisibleMessage
+            : $conversation->latestVisibleMessage()->first();
 
         return [
             'id' => $conversation->id,
@@ -448,7 +544,7 @@ class ConversationController extends Controller
                 'created_at' => $lastMessage->created_at,
             ] : null,
             'unread_count' => (int) ($conversation->unread_count ?? 0),
-            'is_read_only' => $conversation->isReadOnly(),
+            'is_read_only' => $this->isReadOnlyFor($conversation, $user, $blockedIds),
             'last_message_at' => $conversation->last_message_at,
             'created_at' => $conversation->created_at,
         ];

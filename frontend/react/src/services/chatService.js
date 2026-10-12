@@ -111,3 +111,59 @@ export async function markConversationRead(id, lastReadMessageId) {
   const response = await axiosClient.post(`/conversations/${id}/read`, payload);
   return response.data;
 }
+
+// =========================================
+// Report & block (ROADMAP 12.8)
+// =========================================
+
+/**
+ * Users the current account has blocked.
+ *
+ * @returns {Promise<{ data: Array }>}
+ */
+export async function getBlocks() {
+  const response = await axiosClient.get("/blocks");
+  return response.data;
+}
+
+/**
+ * Block a user. Only available against someone you already share a thread
+ * with; the server returns 404 otherwise (no user-existence oracle).
+ *
+ * @param {number} userId
+ * @returns {Promise<{ message: string, data: { user_id: number } }>}
+ */
+export async function blockUser(userId) {
+  const response = await axiosClient.post("/blocks", { user_id: userId });
+  return response.data;
+}
+
+/**
+ * Unblock a user. Idempotent.
+ *
+ * @param {number} userId
+ * @returns {Promise<{ message: string }>}
+ */
+export async function unblockUser(userId) {
+  const response = await axiosClient.delete(`/blocks/${userId}`);
+  return response.data;
+}
+
+/**
+ * Report a conversation, message, or user.
+ *
+ * @param {"conversation"|"message"|"user"} reportableType
+ * @param {number} reportableId
+ * @param {string} reason  spam | harassment | fraud_or_scam | inappropriate_content | other
+ * @param {string} [details]  required when reason is "other"
+ * @returns {Promise<{ message: string, data: { id: number, status: string } }>}
+ */
+export async function reportContent(reportableType, reportableId, reason, details) {
+  const response = await axiosClient.post("/reports", {
+    reportable_type: reportableType,
+    reportable_id: reportableId,
+    reason,
+    ...(details ? { details } : {}),
+  });
+  return response.data;
+}

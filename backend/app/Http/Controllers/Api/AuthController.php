@@ -86,6 +86,15 @@ class AuthController extends Controller
             ], 401);
         }
 
+        // Checked AFTER the password so suspension status is not disclosed to
+        // someone who does not hold the credentials (ROADMAP 12.8).
+        if ($user->isSuspended()) {
+            return response()->json([
+                'message' => 'Your account has been suspended.',
+                'reason' => 'account_suspended',
+            ], 403);
+        }
+
         // Passport token creation
         $token = $user->createToken($data['device_name'])->accessToken;
 
