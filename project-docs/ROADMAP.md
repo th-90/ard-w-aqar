@@ -104,11 +104,10 @@ bookings + 2 ratings per listing), `ExtraUsersSeeder` (+18 listings). Re-run
 idempotency: listing children (photos, amenities, favourites, ratings) are
 deleted before parent listings in **both** `DemoSeeder` and
 `ExtraUsersSeeder`. `DemoSeederIdempotencyTest` runs `DemoSeeder` twice and
-fails on duplication or orphaned rows — this is the only seeder with an
-executed regression test. `ExtraUsersSeeder` shares the same cleanup logic but
-is **not yet regression-tested**: it also expects `user2@awa.com` /
-`user3@awa.com`, which the current seeders do not create, so it cannot run in
-isolation yet. **"Seed demo data" effectively done**; cleaning leftover
+fails on duplication or orphaned rows. `ExtraUsersSeeder` now creates the
+`user2@awa.com` / `user3@awa.com` accounts it needs on demand, so it runs
+standalone, and `ExtraUsersSeederIdempotencyTest` pins that (2026-10-12).
+**"Seed demo data" effectively done**; cleaning leftover
 non-demo test rows still advised. Demo credential removal is tracked in P6.
 
 ---
@@ -125,7 +124,7 @@ non-demo test rows still advised. Demo credential removal is tracked in P6.
 | — | React form per-field error rendering from `err.response.data.errors` | ⏳ |
 | 9 | Seed demo data | ✅ (non-demo test-row cleanup pending) |
 | 10 | Rehearse demo flow | ✅ (demo already ran) |
-| 11 | Contact visibility opt-in (per-field, fail-closed) — **reopens part of S8** | ✅ (2026-10-12) |
+| 11 | Contact visibility opt-in (per-field, fail-closed) — **reopens part of S8** | ✅ (2026-10-12; + reveal audit log & distinct-target cap) |
 
 **Production hardening (formerly "Phase D demo prep"):** web 401/error
 interceptor (web `axiosClient` has none; mobile has one), web
@@ -173,7 +172,7 @@ release QA.
 | S5 | MED | **Public listing/rating endpoints unthrottled** (scrape/DoS free) | **CLOSED ✅ (batch 1)** — public group `throttle:300,1`, verified rate-limit header |
 | S6 | MED | CORS defaults to `*` for `api/*` | **CLOSED ✅** — `config/cors.php` published: SPA dev origins + Capacitor (+ LAN-8100 pattern only), creds off; preflight verified (allowed reflected, evil origin blocked) |
 | S7 | MED | **Property-photo caps 10 MB / 8000 px** (≠ spec; ×15 = memory-DoS) | **CLOSED ✅ (batch 1)** — 5 MB / 4000 px; 5000px→422, 1500px→201 |
-| S8 | MED | PII: host email/phone on public profiles (gated, pre-launch removal tracked) | **CLOSED ✅** — public responses omit contact fields; owner/privileged access only. **Partially reopened 2026-10-12** (owner decision): per-field opt-in (`users.show_email_publicly` / `show_phone_publicly`, both default **false**) lets a user publish email and/or phone to signed-in viewers; owner + admin/support always see both; dedicated `throttle:profile-contact` (60/min per user+IP) blunts enumeration. See P1 task 11 + `audits/2026-10-12-security-expert-profile-contact-exposure.md`. |
+| S8 | MED | PII: host email/phone on public profiles (gated, pre-launch removal tracked) | **CLOSED ✅** — public responses omit contact fields; owner/privileged access only. **Partially reopened 2026-10-12** (owner decision): per-field opt-in (`users.show_email_publicly` / `show_phone_publicly`, both default **false**) lets a user publish email and/or phone to signed-in viewers; owner + admin/support always see both; dedicated `throttle:profile-contact` (60/min per user+IP) blunts enumeration. Guardrails added 2026-10-12: every non-self reveal writes a `contact_reveals` audit row (viewer/target/IP/fields — **no raw PII**), and a non-privileged viewer is capped at 30 **distinct** targets/hour (`config/profile.php`); the cap check + insert run in one transaction under a per-viewer row lock, and repeat views of an already-revealed target within the window are deduped (no log growth). **Named gaps (not fixed):** the audit covers `GET /users/{id}/profile` only — the privileged bulk `GET /admin/all-users` (`AuthController::allUsers`) still returns email+phone unaudited; `contact_reveals` has no retention/pruning yet; guardrail #6 (verified viewer) still unimplemented. See P1 task 11 + `audits/2026-10-12-security-expert-profile-contact-guardrails.md`. |
 | S9 | MED | Web `getSpecsHTML()` raw-HTML sink (XSS-safe only while backend validations tight) | **CLOSED ✅** — property specs/rating/review text render as React text; no HTML injection sink |
 | S10 | LOW | Mobile collects mock card fields (PAN/CVC into state) — verified never transmitted | **CLOSED ✅** — web/mobile flows are demo-only and do not collect card data; real Stripe remains P4 |
 | S11 | LOW set | client-supplied file ext, email/phone enumeration 422s, login+register share throttle bucket, `Rating::$fillable` comment, `.env.example` APP_DEBUG=true, no email-verify/password-reset, unused Passport OAuth routes, Leaflet unpkg icons | **BACKEND + WEB DONE ✅** — file signature checks, generic registration identity errors, separate auth throttles, fillable/debug/Leaflet hardening, and no OAuth routes addressed. Profile-update phone enumeration: phone **stays unique**; generic error text, `throttle:profile-update` (10/min), and an audit log holding only a SHA-256 fingerprint + user id + IP — the residual 200-vs-422 signal is a documented accepted risk. Email verification uses a signed, single-use, time-limited link with only a SHA-256 hash stored (`email_verification_tokens`); password reset uses the broker with an identical response for known/unknown emails and revokes every active Passport token on success. Both emailed links are signature-validated server-side then redirected to the web client (`FRONTEND_URL`), so no raw JSON is shown to users. **CLOSED ✅** — 170 backend tests / 602 assertions pass, and the reset/verify screens plus the nudge banner are live in both React and Ionic (nudge-only, nothing gated). Debug APK rebuilt and content-verified 2026-09-26. The two open follow-ups (emailed links resolving to the web client rather than opening in-app, and the unsigned release APK) are **pinned in P6** by user decision — not urgent, release-gated. |

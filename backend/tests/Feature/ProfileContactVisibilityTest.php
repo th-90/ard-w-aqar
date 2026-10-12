@@ -159,4 +159,152 @@ class ProfileContactVisibilityTest extends TestCase
             ->assertStatus(422)
             ->assertJsonValidationErrors('show_email_publicly');
     }
+
+    // =========================================
+    // Audit log + distinct-target velocity cap
+    // =========================================
+
+    public function test_a_third_party_reveal_is_audited(): void
+    {
+        $owner = $this->listedUser(['show_email_publicly' => true]);
+        $viewer = User::factory()->create();
+
+        $this->actingAs($viewer, 'api')
+            ->getJson("/api/users/{$owner->id}/profile")
+            ->assertOk();
+
+        $this->assertDatabaseHas('contact_reveals', [
+            'viewer_id' => $viewer->id,
+            'target_id' => $owner->id,
+            'revealed_email' => true,
+            'revealed_phone' => false,
+        ]);
+    }
+
+    public function test_a_self_view_is_not_audited(): void
+    {
+        $owner = $this->listedUser();
+
+        $this->actingAs($owner, 'api')
+            ->getJson("/api/users/{$owner->id}/profile")
+            ->assertOk();
+
+        $this->assertDatabaseCount('contact_reveals', 0);
+    }
+
+    public function test_a_hidden_contact_is_not_audited(): void
+    {
+        // No opt-in -> nothing revealed -> nothing to audit.
+        $owner = $this->listedUser();
+        $viewer = User::factory()->create();
+
+        $this->actingAs($viewer, 'api')
+            ->getJson("/api/users/{$owner->id}/profile")
+            ->assertOk()
+            ->assertJsonPath('data.contact_info', null);
+
+        $this->assertDatabaseCount('contact_reveals', 0);
+    }
+
+    public function test_the_distinct_target_cap_blocks_a_sweep(): void
+    {
+        config(['profile.contact_distinct_target_cap' => 2]);
+
+        $viewer = User::factory()->create();
+        $owners = collect(range(1, 3))->map(
+            fn () => $this->listedUser(['show_email_publicly' => true])
+        );
+
+        // The first two distinct targets are allowed.
+        foreach ($owners->take(2) as $owner) {
+            $this->actingAs($viewer, 'api')
+                ->getJson("/api/users/{$owner->id}/profile")
+                ->assertOk();
+        }
+
+        // The third distinct target trips the cap.
+        $this->actingAs($viewer, 'api')
+            ->getJson("/api/users/{$owners[2]->id}/profile")
+            ->assertStatus(429);
+    }
+
+    public function test_re_viewing_the_same_target_does_not_count_twice(): void
+    {
+        config(['profile.contact_distinct_target_cap' => 1]);
+
+        $viewer = User::factory()->create();
+        $owner = $this->listedUser(['show_email_publicly' => true]);
+
+        // Same target twice: the second view is free (already revealed).
+        $this->actingAs($viewer, 'api')
+            ->getJson("/api/users/{$owner->id}/profile")
+            ->assertOk();
+        $this->actingAs($viewer, 'api')
+            ->getJson("/api/users/{$owner->id}/profile")
+            ->assertOk();
+    }
+
+    public function test_a_privileged_viewer_is_not_capped(): void
+    {
+        config(['profile.contact_distinct_target_cap' => 1]);
+
+        $admin = User::factory()->admin()->create();
+        $owners = collect(range(1, 3))->map(fn () => $this->listedUser());
+
+        foreach ($owners as $owner) {
+            $this->actingAs($admin, 'api')
+                ->getJson("/api/users/{$owner->id}/profile")
+                ->assertOk();
+        }
+    }
+
+    public function test_a_privileged_reveal_is_audited(): void
+    {
+        $owner = $this->listedUser();
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin, 'api')
+            ->getJson("/api/users/{$owner->id}/profile")
+            ->assertOk();
+
+        $this->assertDatabaseHas('contact_reveals', [
+            'viewer_id' => $admin->id,
+            'target_id' => $owner->id,
+        ]);
+    }
+
+    public function test_a_blocked_reveal_writes_no_audit_row(): void
+    {
+        config(['profile.contact_distinct_target_cap' => 1]);
+
+        $viewer = User::factory()->create();
+        $first = $this->listedUser(['show_email_publicly' => true]);
+        $second = $this->listedUser(['show_email_publicly' => true]);
+
+        $this->actingAs($viewer, 'api')
+            ->getJson("/api/users/{$first->id}/profile")
+            ->assertOk();
+
+        $this->actingAs($viewer, 'api')
+            ->getJson("/api/users/{$second->id}/profile")
+            ->assertStatus(429);
+
+        // Only the allowed reveal is logged; the blocked one leaves no row.
+        $this->assertDatabaseCount('contact_reveals', 1);
+        $this->assertDatabaseMissing('contact_reveals', ['target_id' => $second->id]);
+    }
+
+    public function test_re_viewing_the_same_target_does_not_grow_the_log(): void
+    {
+        $viewer = User::factory()->create();
+        $owner = $this->listedUser(['show_email_publicly' => true]);
+
+        for ($i = 0; $i < 3; $i++) {
+            $this->actingAs($viewer, 'api')
+                ->getJson("/api/users/{$owner->id}/profile")
+                ->assertOk();
+        }
+
+        $this->assertDatabaseCount('contact_reveals', 1);
+    }
 }

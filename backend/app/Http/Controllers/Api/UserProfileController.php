@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\UserResource;
+use App\Models\ContactReveal;
 use App\Models\RentBusiness;
 use App\Models\RentPersonal;
 use App\Models\Sale;
@@ -110,10 +111,71 @@ class UserProfileController extends Controller
             return null;
         }
 
+        // Revealing someone else's contact is audited, and a non-privileged
+        // viewer is capped on how many distinct people they can reveal per
+        // window. Self-views are neither logged nor capped; privileged viewers
+        // are logged but not capped (they legitimately work across accounts).
+        if (! $isSelf) {
+            $this->recordReveal($request, $viewer, $user, $email !== null, $phone !== null, $isPrivileged);
+        }
+
         return [
             'email' => $email,
             'phone_number' => $phone,
         ];
+    }
+
+    /**
+     * Record a contact reveal and enforce the distinct-target velocity cap.
+     *
+     * One row per (viewer, target) per window: re-viewing an already-revealed
+     * profile is free and does not grow the log (a viewer could otherwise flood
+     * their own audit trail). The cap counts DISTINCT targets, so deduping
+     * loses no signal. A non-privileged viewer is capped; privileged viewers
+     * are logged but not capped.
+     *
+     * The check and the insert run in one transaction holding a lock on the
+     * viewer's row, so two concurrent first-reveals cannot both read the same
+     * pre-insert count and both pass. Aborts 429 when the cap is exceeded.
+     */
+    private function recordReveal(
+        Request $request,
+        User $viewer,
+        User $target,
+        bool $revealedEmail,
+        bool $revealedPhone,
+        bool $isPrivileged,
+    ): void {
+        $cap = (int) config('profile.contact_distinct_target_cap', 30);
+        $windowMinutes = (int) config('profile.contact_distinct_target_window_minutes', 60);
+
+        DB::transaction(function () use ($request, $viewer, $target, $revealedEmail, $revealedPhone, $isPrivileged, $cap, $windowMinutes) {
+            User::whereKey($viewer->getAuthIdentifier())->lockForUpdate()->first();
+
+            $recentTargets = ContactReveal::where('viewer_id', $viewer->getAuthIdentifier())
+                ->where('created_at', '>=', now()->subMinutes($windowMinutes))
+                ->distinct()
+                ->pluck('target_id');
+
+            $targetId = $target->getAuthIdentifier();
+
+            if ($recentTargets->contains($targetId)) {
+                return;
+            }
+
+            if (! $isPrivileged && $cap > 0 && $recentTargets->count() >= $cap) {
+                abort(429, 'Too many profiles viewed. Please try again later.');
+            }
+
+            ContactReveal::create([
+                'viewer_id' => $viewer->getAuthIdentifier(),
+                'target_id' => $targetId,
+                'ip' => $request->ip(),
+                'revealed_email' => $revealedEmail,
+                'revealed_phone' => $revealedPhone,
+                'created_at' => now(),
+            ]);
+        });
     }
 
     /**
