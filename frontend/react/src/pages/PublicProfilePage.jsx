@@ -277,62 +277,73 @@ function PublicProfilePage({ isAuthenticated, favouriteIds, onToggleFavourite })
                         </div>
                     </div>
 
-                    {/* ========================= Contact Info ========================= */}
-                    <hr className="my-4" />
+                    {/* ========================= Contact Info =========================
+                        The API returns contact_info only to the user themselves and
+                        admins/support (UserProfileController@canViewContact); for
+                        everyone else it is null, so render nothing rather than crash. */}
+                    {contact && (
+                        <>
+                            <hr className="my-4" />
 
-                    <div className="row g-3">
-                        {/* Email */}
-                        <div className="col-md-6">
-                            <div className="d-flex align-items-center justify-content-between p-3 border rounded">
-                                <div className="d-flex align-items-center gap-3">
-                                    <FaEnvelope className="text-primary" size={20} />
-                                    <div>
-                                        <div className="small text-secondary">Email</div>
-                                        <a
-                                            href={`mailto:${contact.email}`}
-                                            className="text-decoration-none fw-semibold"
-                                        >
-                                            {contact.email}
-                                        </a>
+                            <div className="row g-3">
+                                {/* Email */}
+                                {contact.email && (
+                                    <div className="col-md-6">
+                                        <div className="d-flex align-items-center justify-content-between p-3 border rounded">
+                                            <div className="d-flex align-items-center gap-3">
+                                                <FaEnvelope className="text-primary" size={20} />
+                                                <div>
+                                                    <div className="small text-secondary">Email</div>
+                                                    <a
+                                                        href={`mailto:${contact.email}`}
+                                                        className="text-decoration-none fw-semibold"
+                                                    >
+                                                        {contact.email}
+                                                    </a>
+                                                </div>
+                                            </div>
+                                            <button
+                                                type="button"
+                                                className="btn btn-sm btn-outline-secondary"
+                                                onClick={() => handleCopy("email", contact.email)}
+                                                title="Copy email"
+                                            >
+                                                {copiedField === "email" ? <FaCheck color="green" /> : <FaCopy />}
+                                            </button>
+                                        </div>
                                     </div>
-                                </div>
-                                <button
-                                    type="button"
-                                    className="btn btn-sm btn-outline-secondary"
-                                    onClick={() => handleCopy("email", contact.email)}
-                                    title="Copy email"
-                                >
-                                    {copiedField === "email" ? <FaCheck color="green" /> : <FaCopy />}
-                                </button>
-                            </div>
-                        </div>
+                                )}
 
-                        {/* Phone */}
-                        <div className="col-md-6">
-                            <div className="d-flex align-items-center justify-content-between p-3 border rounded">
-                                <div className="d-flex align-items-center gap-3">
-                                    <FaPhone className="text-primary" size={20} />
-                                    <div>
-                                        <div className="small text-secondary">Phone</div>
-                                        <a
-                                            href={`tel:${contact.phone_number}`}
-                                            className="text-decoration-none fw-semibold"
-                                        >
-                                            {contact.phone_number}
-                                        </a>
+                                {/* Phone */}
+                                {contact.phone_number && (
+                                    <div className="col-md-6">
+                                        <div className="d-flex align-items-center justify-content-between p-3 border rounded">
+                                            <div className="d-flex align-items-center gap-3">
+                                                <FaPhone className="text-primary" size={20} />
+                                                <div>
+                                                    <div className="small text-secondary">Phone</div>
+                                                    <a
+                                                        href={`tel:${contact.phone_number}`}
+                                                        className="text-decoration-none fw-semibold"
+                                                    >
+                                                        {contact.phone_number}
+                                                    </a>
+                                                </div>
+                                            </div>
+                                            <button
+                                                type="button"
+                                                className="btn btn-sm btn-outline-secondary"
+                                                onClick={() => handleCopy("phone", contact.phone_number)}
+                                                title="Copy phone"
+                                            >
+                                                {copiedField === "phone" ? <FaCheck color="green" /> : <FaCopy />}
+                                            </button>
+                                        </div>
                                     </div>
-                                </div>
-                                <button
-                                    type="button"
-                                    className="btn btn-sm btn-outline-secondary"
-                                    onClick={() => handleCopy("phone", contact.phone_number)}
-                                    title="Copy phone"
-                                >
-                                    {copiedField === "phone" ? <FaCheck color="green" /> : <FaCopy />}
-                                </button>
+                                )}
                             </div>
-                        </div>
-                    </div>
+                        </>
+                    )}
                 </div>
             </div>
 
