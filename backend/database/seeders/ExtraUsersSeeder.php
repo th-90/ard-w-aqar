@@ -12,6 +12,7 @@ use App\Models\User;
 use Database\Seeders\Concerns\PromotesListingOwnersToHost;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 class ExtraUsersSeeder extends Seeder
 {
@@ -23,14 +24,36 @@ class ExtraUsersSeeder extends Seeder
      *
      * Idempotent: wipes listings owned by these 3 users before inserting.
      *
+     * user@awa.com is created by RolePermissionSeeder; user2/user3 are created
+     * here on demand, so this seeder runs standalone (after RolePermissionSeeder
+     * for the role rows) instead of failing on a missing account.
+     *
      * Usage: php artisan db:seed --class=ExtraUsersSeeder
      */
     public function run(): void
     {
-        // --- 1. Resolve the three users ---
+        // --- 1. Resolve the three users (creating user2/user3 if absent) ---
+        $userRoleId = DB::table('roles')->where('slug', 'user')->value('id');
+
         $u1 = User::where('email', 'user@awa.com')->firstOrFail();
-        $u2 = User::where('email', 'user2@awa.com')->firstOrFail();
-        $u3 = User::where('email', 'user3@awa.com')->firstOrFail();
+        $u2 = User::firstOrCreate(
+            ['email' => 'user2@awa.com'],
+            [
+                'first_name' => 'Demo', 'last_name' => 'User Two',
+                'phone_number' => '+962790000005', 'country' => 'Jordan',
+                'password' => Hash::make('Password123!'),
+                'role_id' => $userRoleId,
+            ]
+        );
+        $u3 = User::firstOrCreate(
+            ['email' => 'user3@awa.com'],
+            [
+                'first_name' => 'Demo', 'last_name' => 'User Three',
+                'phone_number' => '+962790000006', 'country' => 'Jordan',
+                'password' => Hash::make('Password123!'),
+                'role_id' => $userRoleId,
+            ]
+        );
         $userIds = [$u1->id, $u2->id, $u3->id];
 
         // --- 2. Wipe any prior listings for these users (safe re-run) ---
@@ -83,15 +106,15 @@ class ExtraUsersSeeder extends Seeder
                 RentBusiness::class => 15,
             ];
             $assetNumber = $assetStart[get_class($model)] + $photoIndex;
-            $filename = class_basename($model) . '-' . $assetNumber . '.jpg';
+            $filename = class_basename($model).'-'.$assetNumber.'.jpg';
 
             PropertyPhoto::create([
                 'photoable_type' => get_class($model),
-                'photoable_id'   => $model->id,
-                'path'           => 'photos/demo/' . $filename,
-                'original_name'  => $filename,
-                'is_primary'     => true,
-                'order'          => 0,
+                'photoable_id' => $model->id,
+                'path' => 'photos/demo/'.$filename,
+                'original_name' => $filename,
+                'is_primary' => true,
+                'order' => 0,
             ]);
         };
 
@@ -100,11 +123,11 @@ class ExtraUsersSeeder extends Seeder
             foreach ($slugs as $s) {
                 $rows[] = [
                     'amenityable_type' => get_class($model),
-                    'amenityable_id'   => $model->id,
-                    'slug'             => $s,
-                    'is_available'     => 1,
-                    'created_at'       => now(),
-                    'updated_at'       => now(),
+                    'amenityable_id' => $model->id,
+                    'slug' => $s,
+                    'is_available' => 1,
+                    'created_at' => now(),
+                    'updated_at' => now(),
                 ];
             }
             PropertyAmenity::insert($rows);
@@ -142,12 +165,12 @@ class ExtraUsersSeeder extends Seeder
 
         // ---- RENT PERSONALS (2 per user = 6 total) ----
         $rentPersonalData = [
-            [0, 'long_term', 'apartment', '1BR — Shmeisani', 'Shmeisani, Amman', 'Shmeisani Main St, Amman', 31.9720, 35.8980, 700, 75, 1, 1.0, 1, ['wifi','ac','furnished']],
-            [1, 'long_term', 'apartment', '2BR — Dabouq', 'Dabouq, Amman', 'Dabouq Circle, Amman', 31.9820, 35.8280, 1200, 140, 2, 2.0, 2, ['wifi','parking','semi-furnished']],
-            [2, 'short_term', 'studio', 'Studio — Aqaba Beach', 'Aqaba, Aqaba', 'South Beach Road, Aqaba', 29.5050, 35.0010, 180, 50, 1, 1.0, 1, ['wifi','ac','furnished']],
-            [0, 'long_term', 'apartment', '3BR — Salt', 'Salt, Balqa', 'Downtown Salt, Balqa', 32.0390, 35.7280, 620, 165, 3, 2.0, 3, ['wifi','parking','ac']],
-            [1, 'long_term', 'apartment', '1BR — Irbid Center', 'Irbid, Irbid', 'Irbid City Center', 32.5600, 35.8450, 320, 65, 1, 1.0, 1, ['wifi','ac','furnished']],
-            [2, 'long_term', 'apartment', '2BR — Zarqa New', 'Zarqa, Zarqa', 'New Zarqa District, Zarqa', 32.0800, 36.0950, 510, 130, 2, 1.5, 2, ['wifi','ac','semi-furnished']],
+            [0, 'long_term', 'apartment', '1BR — Shmeisani', 'Shmeisani, Amman', 'Shmeisani Main St, Amman', 31.9720, 35.8980, 700, 75, 1, 1.0, 1, ['wifi', 'ac', 'furnished']],
+            [1, 'long_term', 'apartment', '2BR — Dabouq', 'Dabouq, Amman', 'Dabouq Circle, Amman', 31.9820, 35.8280, 1200, 140, 2, 2.0, 2, ['wifi', 'parking', 'semi-furnished']],
+            [2, 'short_term', 'studio', 'Studio — Aqaba Beach', 'Aqaba, Aqaba', 'South Beach Road, Aqaba', 29.5050, 35.0010, 180, 50, 1, 1.0, 1, ['wifi', 'ac', 'furnished']],
+            [0, 'long_term', 'apartment', '3BR — Salt', 'Salt, Balqa', 'Downtown Salt, Balqa', 32.0390, 35.7280, 620, 165, 3, 2.0, 3, ['wifi', 'parking', 'ac']],
+            [1, 'long_term', 'apartment', '1BR — Irbid Center', 'Irbid, Irbid', 'Irbid City Center', 32.5600, 35.8450, 320, 65, 1, 1.0, 1, ['wifi', 'ac', 'furnished']],
+            [2, 'long_term', 'apartment', '2BR — Zarqa New', 'Zarqa, Zarqa', 'New Zarqa District, Zarqa', 32.0800, 36.0950, 510, 130, 2, 1.5, 2, ['wifi', 'ac', 'semi-furnished']],
         ];
 
         foreach ($rentPersonalData as $i => $row) {
@@ -167,12 +190,12 @@ class ExtraUsersSeeder extends Seeder
 
         // ---- RENT BUSINESSES (2 per user = 6 total) ----
         $rentBusinessData = [
-            [0, 'long_term', 'office', 'Office Suite — Abdali', 'Abdali, Amman', 'Abdali Boulevard, Amman', 31.9660, 35.9080, 2100, 100, 0, 1.0, 0, ['wifi','ac','parking']],
-            [1, 'long_term', 'shop', 'Retail Shop — Mar Mikhael', 'Jabal Amman, Amman', 'Rainbow Street, Amman', 31.9520, 35.9230, 1900, 85, 0, 1.0, 0, ['wifi','ac']],
+            [0, 'long_term', 'office', 'Office Suite — Abdali', 'Abdali, Amman', 'Abdali Boulevard, Amman', 31.9660, 35.9080, 2100, 100, 0, 1.0, 0, ['wifi', 'ac', 'parking']],
+            [1, 'long_term', 'shop', 'Retail Shop — Mar Mikhael', 'Jabal Amman, Amman', 'Rainbow Street, Amman', 31.9520, 35.9230, 1900, 85, 0, 1.0, 0, ['wifi', 'ac']],
             [2, 'long_term', 'warehouse', 'Warehouse — Irbid Industrial', 'Irbid, Irbid', 'Irbid Industrial City', 32.5700, 35.8700, 2300, 520, 0, 1.0, 0, ['parking']],
-            [0, 'long_term', 'showroom', 'Showroom — Sweifieh', 'Sweifieh, Amman', 'Al-Madina Al-Munawara St, Amman', 31.9540, 35.8560, 3600, 200, 0, 1.5, 0, ['wifi','ac','parking']],
-            [1, 'long_term', 'office', 'Office — Aqaba Downtown', 'Aqaba, Aqaba', 'Aqaba Downtown', 29.5320, 35.0060, 1400, 80, 0, 1.0, 0, ['wifi','ac']],
-            [2, 'long_term', 'shop', 'Shop — Salt Old Town', 'Salt, Balqa', 'Downtown Salt, Balqa', 32.0390, 35.7280, 1150, 70, 0, 1.0, 0, ['wifi','ac']],
+            [0, 'long_term', 'showroom', 'Showroom — Sweifieh', 'Sweifieh, Amman', 'Al-Madina Al-Munawara St, Amman', 31.9540, 35.8560, 3600, 200, 0, 1.5, 0, ['wifi', 'ac', 'parking']],
+            [1, 'long_term', 'office', 'Office — Aqaba Downtown', 'Aqaba, Aqaba', 'Aqaba Downtown', 29.5320, 35.0060, 1400, 80, 0, 1.0, 0, ['wifi', 'ac']],
+            [2, 'long_term', 'shop', 'Shop — Salt Old Town', 'Salt, Balqa', 'Downtown Salt, Balqa', 32.0390, 35.7280, 1150, 70, 0, 1.0, 0, ['wifi', 'ac']],
         ];
 
         foreach ($rentBusinessData as $i => $row) {
@@ -195,10 +218,10 @@ class ExtraUsersSeeder extends Seeder
 
         // --- 6. Summary ---
         $this->command->info('===== EXTRA USERS SEED COMPLETE =====');
-        $this->command->info('user@awa.com   listings: ' . (Sale::where('user_id', $u1->id)->count() + RentPersonal::where('user_id', $u1->id)->count() + RentBusiness::where('user_id', $u1->id)->count()));
-        $this->command->info('user2@awa.com  listings: ' . (Sale::where('user_id', $u2->id)->count() + RentPersonal::where('user_id', $u2->id)->count() + RentBusiness::where('user_id', $u2->id)->count()));
-        $this->command->info('user3@awa.com  listings: ' . (Sale::where('user_id', $u3->id)->count() + RentPersonal::where('user_id', $u3->id)->count() + RentBusiness::where('user_id', $u3->id)->count()));
-        $this->command->info('Total new listings: ' . (Sale::whereIn('user_id', $userIds)->count() + RentPersonal::whereIn('user_id', $userIds)->count() + RentBusiness::whereIn('user_id', $userIds)->count()));
+        $this->command->info('user@awa.com   listings: '.(Sale::where('user_id', $u1->id)->count() + RentPersonal::where('user_id', $u1->id)->count() + RentBusiness::where('user_id', $u1->id)->count()));
+        $this->command->info('user2@awa.com  listings: '.(Sale::where('user_id', $u2->id)->count() + RentPersonal::where('user_id', $u2->id)->count() + RentBusiness::where('user_id', $u2->id)->count()));
+        $this->command->info('user3@awa.com  listings: '.(Sale::where('user_id', $u3->id)->count() + RentPersonal::where('user_id', $u3->id)->count() + RentBusiness::where('user_id', $u3->id)->count()));
+        $this->command->info('Total new listings: '.(Sale::whereIn('user_id', $userIds)->count() + RentPersonal::whereIn('user_id', $userIds)->count() + RentBusiness::whereIn('user_id', $userIds)->count()));
         $this->command->info('======================================');
     }
 }
