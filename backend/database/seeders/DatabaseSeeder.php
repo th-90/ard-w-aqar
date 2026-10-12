@@ -10,14 +10,16 @@ class DatabaseSeeder extends Seeder
     use WithoutModelEvents;
 
     /**
-     * Seed the application's database.
+     * Seed the application's database with a site that looks "in use".
      *
-     * Runs the roles/permissions + baseline users (RolePermissionSeeder)
-     * and the main demo dataset (DemoSeeder).
+     * - PassportClientSeeder  OAuth personal-access client
+     * - RolePermissionSeeder  roles/permissions + admin/support/super_admin users
+     * - DemoSeeder            60 listings, 3 bookings, photos, amenities
+     * - RatingsSeeder         completed bookings + ratings across every rental
+     * - DemoExperienceSeeder  host verifications (all states) + favourites
      *
-     * Optional extras (run manually when wanted):
-     * - RatingsSeeder    (bulk ratings across rent-personal listings)
-     * - ExtraUsersSeeder (extra user@awa.com / user2@awa.com / user3@awa.com listings)
+     * Still optional (run manually — not covered here):
+     * - ExtraUsersSeeder (needs user2@awa.com / user3@awa.com, which nothing seeds yet)
      * - SaleSeeder, RentPersonalSeeder, RentBusinessSeeder (legacy per-type rows)
      */
     public function run(): void
@@ -26,6 +28,8 @@ class DatabaseSeeder extends Seeder
             PassportClientSeeder::class,
             RolePermissionSeeder::class,
             DemoSeeder::class,
+            RatingsSeeder::class,
+            DemoExperienceSeeder::class,
         ]);
     }
 }
