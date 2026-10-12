@@ -153,4 +153,20 @@ class User extends Authenticatable
     {
         return $this->hasMany(Rating::class, 'host_id');
     }
+
+    /**
+     * Chat threads received on this user's listings (as a host).
+     */
+    public function conversationsAsHost(): HasMany
+    {
+        return $this->hasMany(Conversation::class, 'host_id');
+    }
+
+    /**
+     * Chat threads this user opened (as the non-owner participant).
+     */
+    public function conversationsAsInitiator(): HasMany
+    {
+        return $this->hasMany(Conversation::class, 'initiator_id');
+    }
 }

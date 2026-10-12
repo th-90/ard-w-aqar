@@ -267,9 +267,52 @@ cancellation/refund; store submission.
 ## 🚀 P5 — FUTURE
 Commission structure; promoted listings; agent services; long-term contracts;
 sale transactions; renter 24h-address email; public detail pages (mobile has
-`/property/:type/:id`; web is modal-only); direct messaging; advanced search;
-analytics; i18n; native video uploads; Matterport; SEO; automated testing;
-CI/CD; monitoring; marketing site.
+`/property/:type/:id`; web is modal-only); direct messaging (in-app chat — see
+P5.1); advanced search; analytics; i18n; native video uploads; Matterport; SEO;
+automated testing; CI/CD; monitoring; marketing site.
+
+### P5.1 — In-app chat (renter ↔ host) — **confirmed 2026-10-12, web-first**
+
+**Scope (user-confirmed 2026-10-12, security-gated):**
+- **Short-term personal rentals (`rent_personal`, `rental_duration = short_term`):**
+  only a renter with a **confirmed/completed booking** may message that listing's
+  host. This is the only path that ships in v1.
+- **Open-contact listings (long-term personal, `rent_business`, `sale`):** any
+  signed-in non-owner may message the owner. **Cut from v1** (user decision
+  2026-10-12: "cut it, but add it to the plan") and deferred to **12.8**, because
+  it is an unmoderated harassment/spam channel until report/block + moderation
+  exists. Gated by `config('chat.open_contact_enabled')` (default **false**).
+  *Note:* the user also chose "open-contact" for long-term personal; that is the
+  same open surface, so it is deferred with the rest and flips on with the flag.
+- **Cancelled/refunded booking → thread read-only (hard stop)** — no new messages,
+  history retained (user decision 2026-10-12).
+- **Web-only first**; Ionic follows once web is complete (user decision —
+  overrides the dual-platform default for this feature).
+- v1 = REST + short polling, no websockets, no attachments, no push (no
+  real-time infra exists — `audits/2026-10-12-senior-dev-in-app-chat-architecture.md`).
+
+**Security gate — RESOLVED 2026-10-12.** Threat model:
+`audits/2026-10-12-security-expert-in-app-chat-threat-model.md`. Decisions:
+open path cut from v1 (Finding 1/3a); cancelled booking = hard read-only stop
+(Finding 3b); long-term personal resolved as open-contact → deferred (Finding 12).
+Implementation requirements applied: server-derived non-fillable identity/morph
+keys (Finding 4); uniform 404 for non-participants (Finding 5); server-side
+clamps (Finding 6); explicit counterpart whitelist, no `UserResource` (Finding 7);
+`chat-start` limiter (Finding 2). **Still open:** report/block + moderation (12.8)
+before the open path ships; per-user limits remain evadable via cheap accounts
+(Finding 9) — IP-keyed limits / verified-email gate not yet added.
+
+| # | Task | Notes |
+|---|------|-------|
+| 12.1 | ✅ `conversations` + `messages` migrations | morph listing, host_id, initiator_id, read_at; unique (listable, initiator); cascade FKs |
+| 12.2 | ✅ `Conversation` + `Message` models + relationships | fillable excludes sender_id/host_id/listable_*/booking_id |
+| 12.3 | ✅ `ConversationController`: start, inbox, host-inbox, unread-count, show, messages, send, mark-read | participant-only via one scoped guard (uniform 404), no host_id param |
+| 12.4 | ✅ `chat-start` + `chat-send` + `chat-poll` named limiters | registered in `AppServiceProvider` |
+| 12.5 | ✅ Feature tests: authz, IDOR, self-message, length cap, XSS-as-text, rate limit, booking gate, read-only | 21 tests, each rejection path |
+| 12.6 | Web: renter inbox + thread UI; host inbox + thread | Bootstrap existing patterns |
+| 12.7 | [later] Ionic: renter inbox + thread | after web complete |
+| 12.8 | [Phase 2] report/block + moderation gate for pre-booking contact | P4 dependency; flips `chat.open_contact_enabled` |
+| 12.9 | [Phase 3] real-time transport, push, attachments | new infra; separate decision |
 
 ## 🔐 P6 — FINAL LAUNCH CLEANUP (last)
 - **Remove or disable all seeded/test accounts and credentials** — including `superadmin@awa.com`, `admin@awa.com`, `support@awa.com`, `user@awa.com`, `user2@awa.com`, `user3@awa.com`, `host1@demo.test` through `host3@demo.test`, and `renter1@demo.test` through `renter2@demo.test`. **Also the real account created during 10.7 live Google testing: `thaddadin90@gmail.com` (user 185)** — a real Google identity in the live database, not seeded data, so it will not be caught by a seeder sweep. Delete it and its `social_accounts` row, and revoke its Passport tokens.

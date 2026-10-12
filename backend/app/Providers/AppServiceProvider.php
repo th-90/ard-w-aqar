@@ -73,6 +73,31 @@ class AppServiceProvider extends ServiceProvider
             );
         });
 
+        // Chat: thread creation is the abuse-sensitive verb (first contact),
+        // so it is capped tightly per user. See
+        // audits/2026-10-12-security-expert-in-app-chat-threat-model.md
+        // (Finding 2).
+        RateLimiter::for('chat-start', function (Request $request): Limit {
+            return Limit::perMinute(10)->by(
+                'user:'.($request->user()?->getAuthIdentifier() ?? $request->ip())
+            );
+        });
+
+        // Chat: message flood / harassment / phishing-volume control.
+        RateLimiter::for('chat-send', function (Request $request): Limit {
+            return Limit::perMinute(30)->by(
+                'user:'.($request->user()?->getAuthIdentifier() ?? $request->ip())
+            );
+        });
+
+        // Chat: generous for a 10s poll cadence with several tabs, but bounded
+        // so a client bug cannot become a self-inflicted DoS.
+        RateLimiter::for('chat-poll', function (Request $request): Limit {
+            return Limit::perMinute(120)->by(
+                'user:'.($request->user()?->getAuthIdentifier() ?? $request->ip())
+            );
+        });
+
         RateLimiter::for('email-verification', function (Request $request): Limit {
             return Limit::perMinute(3)->by(
                 'user:'.($request->user()?->getAuthIdentifier() ?? $request->ip())

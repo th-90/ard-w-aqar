@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AllMyPropertiesController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BookingController;
+use App\Http\Controllers\Api\ConversationController;
 use App\Http\Controllers\Api\EmailVerificationController;
 use App\Http\Controllers\Api\FavouriteController;
 use App\Http\Controllers\Api\HostVerificationController;
@@ -210,6 +211,31 @@ Route::middleware(['auth:api', 'throttle:300,1'])->group(function () {
     Route::post('/favourites/toggle/{type}/{id}', [FavouriteController::class, 'toggle']);
     Route::get('/favourites/check/{type}/{id}', [FavouriteController::class, 'check']);
     Route::get('/favourited-properties', [FavouriteController::class, 'favouritedProperties']);
+
+    // =========================================
+    // Chat routes (renter ↔ host)
+    // =========================================
+    // A thread is always anchored to a listing; the non-owner is the
+    // initiator. See audits/2026-10-12-api-designer-in-app-chat-contract.md.
+    Route::get('/conversations', [ConversationController::class, 'index'])
+        ->middleware('throttle:chat-poll');
+    Route::get('/host-conversations', [ConversationController::class, 'hostIndex'])
+        ->middleware('throttle:chat-poll');
+
+    // Registered BEFORE /conversations/{conversation} so the literal segment
+    // is not captured as an id.
+    Route::get('/conversations/unread-count', [ConversationController::class, 'unreadCount'])
+        ->middleware('throttle:chat-poll');
+
+    Route::post('/conversations', [ConversationController::class, 'store'])
+        ->middleware('throttle:chat-start');
+    Route::get('/conversations/{conversation}', [ConversationController::class, 'show'])
+        ->middleware('throttle:chat-poll');
+    Route::get('/conversations/{conversation}/messages', [ConversationController::class, 'messages'])
+        ->middleware('throttle:chat-poll');
+    Route::post('/conversations/{conversation}/messages', [ConversationController::class, 'send'])
+        ->middleware('throttle:chat-send');
+    Route::post('/conversations/{conversation}/read', [ConversationController::class, 'markRead']);
 
     // =========================================
     // Admin routes (stricter rate limit)

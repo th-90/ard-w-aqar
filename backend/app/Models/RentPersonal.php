@@ -109,6 +109,14 @@ class RentPersonal extends Model
     }
 
     /**
+     * Chat threads anchored to this listing.
+     */
+    public function conversations(): MorphMany
+    {
+        return $this->morphMany(Conversation::class, 'listable');
+    }
+
+    /**
      * Eager-load rating aggregates without N+1.
      *
      * Adds: avg_listing_rating, avg_host_rating, total_ratings

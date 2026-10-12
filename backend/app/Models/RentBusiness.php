@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class RentBusiness extends Model
 {
@@ -80,5 +81,13 @@ class RentBusiness extends Model
     public function amenities()
     {
         return $this->morphMany(PropertyAmenity::class, 'amenityable');
+    }
+
+    /**
+     * Chat threads anchored to this listing.
+     */
+    public function conversations(): MorphMany
+    {
+        return $this->morphMany(Conversation::class, 'listable');
     }
 }

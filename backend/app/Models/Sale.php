@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class Sale extends Model
 {
@@ -69,5 +70,13 @@ class Sale extends Model
     public function primaryPhoto()
     {
         return $this->morphOne(PropertyPhoto::class, 'photoable')->where('is_primary', true);
+    }
+
+    /**
+     * Chat threads anchored to this listing.
+     */
+    public function conversations(): MorphMany
+    {
+        return $this->morphMany(Conversation::class, 'listable');
     }
 }
