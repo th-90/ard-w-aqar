@@ -52,12 +52,26 @@ function DashboardAdminPage() {
   const [verifications, setVerifications] = useState([]);
   const [verificationsLoading, setVerificationsLoading] = useState(true);
   const [verificationsError, setVerificationsError] = useState("");
-  const [verificationActionId, setVerificationActionId] = useState(null);
+  // In-flight verifications, by id. A Set (not a single id) so approving row A
+  // then row B cannot let A's `finally` clear B's pending state and restart the
+  // race the disable was meant to prevent.
+  const [verificationActionIds, setVerificationActionIds] = useState(
+    () => new Set()
+  );
   const [rejectingVerification, setRejectingVerification] = useState(null);
   const [rejectReason, setRejectReason] = useState("");
   const [rejectError, setRejectError] = useState("");
 
   const navigate = useNavigate();
+
+  function setVerificationAction(id, active) {
+    setVerificationActionIds((prev) => {
+      const next = new Set(prev);
+      if (active) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  }
 
   useEffect(() => {
     loadUsers();
@@ -93,7 +107,7 @@ function DashboardAdminPage() {
   }
 
   async function handleApproveVerification(id) {
-    setVerificationActionId(id);
+    setVerificationAction(id, true);
     setSuccess("");
     setVerificationsError("");
     try {
@@ -106,7 +120,7 @@ function DashboardAdminPage() {
         err.response?.data?.message || "Failed to approve verification."
       );
     } finally {
-      setVerificationActionId(null);
+      setVerificationAction(id, false);
     }
   }
 
@@ -121,13 +135,13 @@ function DashboardAdminPage() {
       setRejectError("A reason is required.");
       return;
     }
-    setVerificationActionId(rejectingVerification.id);
+    // Capture the id before the request: on success we clear
+    // `rejectingVerification`, but the new Set update still needs the id.
+    const id = rejectingVerification.id;
+    setVerificationAction(id, true);
     setRejectError("");
     try {
-      const response = await rejectHostVerification(
-        rejectingVerification.id,
-        rejectReason.trim()
-      );
+      const response = await rejectHostVerification(id, rejectReason.trim());
       setSuccess(response.message || "Verification rejected.");
       setRejectingVerification(null);
       setRejectReason("");
@@ -138,7 +152,7 @@ function DashboardAdminPage() {
         err.response?.data?.message || "Failed to reject verification."
       );
     } finally {
-      setVerificationActionId(null);
+      setVerificationAction(id, false);
     }
   }
 
@@ -392,14 +406,14 @@ function DashboardAdminPage() {
                         <button
                           onClick={() => handleApproveVerification(v.id)}
                           className="btn btn-outline-success btn-sm"
-                          disabled={verificationActionId === v.id}
+                          disabled={verificationActionIds.has(v.id)}
                         >
-                          {verificationActionId === v.id ? "..." : "Approve"}
+                          {verificationActionIds.has(v.id) ? "..." : "Approve"}
                         </button>
                         <button
                           onClick={() => handleRejectClick(v)}
                           className="btn btn-outline-danger btn-sm"
-                          disabled={verificationActionId === v.id}
+                          disabled={verificationActionIds.has(v.id)}
                         >
                           Reject
                         </button>
@@ -494,16 +508,16 @@ function DashboardAdminPage() {
               <button
                 className="btn btn-outline-secondary"
                 onClick={() => setRejectingVerification(null)}
-                disabled={verificationActionId === rejectingVerification.id}
+                disabled={verificationActionIds.has(rejectingVerification.id)}
               >
                 Cancel
               </button>
               <button
                 className="btn btn-danger"
                 onClick={handleConfirmReject}
-                disabled={verificationActionId === rejectingVerification.id}
+                disabled={verificationActionIds.has(rejectingVerification.id)}
               >
-                {verificationActionId === rejectingVerification.id
+                {verificationActionIds.has(rejectingVerification.id)
                   ? "Rejecting..."
                   : "Reject"}
               </button>

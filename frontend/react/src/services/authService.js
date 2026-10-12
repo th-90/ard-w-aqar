@@ -120,10 +120,10 @@ export async function requestEmailVerificationLink() {
 }
 
 /**
- * Refresh the cached user so verification state changes propagate app-wide.
+ * Fetch the current user's profile. Deliberately does NOT persist it: it is a
+ * full snapshot that may be older than a concurrent role/profile change, so the
+ * caller decides what to merge (see EmailVerificationBanner).
  */
 export async function refreshCurrentUser() {
-  const user = await getMe();
-  localStorage.setItem("auth_user", JSON.stringify(user));
-  return user;
+  return getMe();
 }

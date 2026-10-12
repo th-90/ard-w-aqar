@@ -25,10 +25,12 @@ function EmailVerificationBanner({ user }) {
   const syncVerificationState = useCallback(async () => {
     try {
       const fresh = await refreshCurrentUser()
-      // Push the refreshed user into the auth context so the rest of the app
-      // (e.g. the dashboard layout) sees the new verification flag too.
-      setUser(fresh)
       const isVerified = Boolean(fresh?.email_verified)
+      // Merge ONLY the verification flag into the current user so the rest of
+      // the app (e.g. the dashboard layout) sees it. Replacing the whole user
+      // with `fresh` would revert a role/profile change made while the request
+      // was in flight.
+      setUser((prev) => ({ ...prev, email_verified: isVerified }))
       setVerified(isVerified)
 
       if (isVerified) {
