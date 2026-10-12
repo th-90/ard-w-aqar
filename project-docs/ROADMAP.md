@@ -185,9 +185,9 @@ release QA.
 - **Rule 20 parity:** guest flows in sync ✅; mobile is host **view-only** (no listing create/edit/upload) — accepted decision, tracked.
 
 ### Performance / scalability
-- **Backend:** ✅ **list/index N+1 CLOSED** — all list + `show()` + favourites queries now eager-load `photos`/`primaryPhoto`/`amenities` (L13 removed the static resource `with()` hook → eager-load in controllers). ✅ **`per_page` clamped 1–50, `limit` clamped 1–100** (all 3 controllers + favourites). Remaining: missing DB indexes (`type`/`rental_duration`/`name`/`location`, bookings composite) + zero caching (ratings recomputed per hit) — MED/track.
-- **Web (HIGH):** no route code-splitting (888 KB bundle + Leaflet/datepicker); 19 MB autoplay hero video; multi-MB images (`about-mission.png` 4.2 MB). MED: lazy-load gaps, double-fetch on filter change, no data caching, `JSON.parse(localStorage)` per render. OPEN.
-- **Mobile (HIGH):** 2.3 MB bundle, Leaflet 1.08 MB loaded app-wide; Bootstrap dead weight in Ionic bundle (MED); no lazy image decoding (LOW). OPEN.
+- **Backend:** ✅ **list/index N+1 CLOSED** — all list + `show()` + favourites queries now eager-load `photos`/`primaryPhoto`/`amenities` (L13 removed the static resource `with()` hook → eager-load in controllers). ✅ **`per_page` clamped 1–50, `limit` clamped 1–100** (all 3 controllers + favourites). ✅ **listing filter indexes added** (`2026_10_12_150000_add_listing_filter_indexes.php`: `sales(type,id)`, `rent_personals(rental_duration,id)`, `rent_businesses(rental_duration,id)`; EXPLAIN now uses them, `possible_keys` no longer NULL). `name`/`location` deliberately **not** indexed (`LIKE '%…%'` cannot use a B-tree); the bookings composite already existed. Remaining: ratings caching — **deferred** (unmeasurable at current scale; invalidation correctness is the real work) — LOW/track.
+- **Web:** ✅ **route code-splitting** — 28 static page imports → `React.lazy` + `Suspense`; initial JS **952 kB → 364 kB** (gzip 269 → 112 kB), 1 chunk → 52; Leaflet/datepicker now lazy. ✅ **hero video re-encoded** 19.6 MB → 6.2 MB (1080p h264 CRF 28, no audio, faststart) + WebP poster + `prefers-reduced-motion` gate. ✅ **images compressed** — `about-mission` 4.35 MB → 78 KB (WebP; the `/public/…` 404 path also fixed), `logo` 251 KB → 17 KB, `favicon` 406 KB → 14 KB (MIME corrected to `image/png`). ✅ lazy-load pass on list/grid/modal images. Remaining: double-fetch on filter change, `JSON.parse(localStorage)` per render (not re-measured) — MED/track.
+- **Mobile (HIGH):** 2.3 MB bundle, Leaflet 1.08 MB loaded app-wide; Bootstrap dead weight in Ionic bundle (MED); no lazy image decoding (LOW). OPEN — not touched by the web perf batch.
 
 ---
 
@@ -399,5 +399,5 @@ Nothing here is urgent and none of it blocks day-to-day development. All of it i
    Now fixed, and `social:check` exists precisely so the next provider does not
    need a human to guess whether it is wired up.
 
-2. Web/mobile perf batch: route code-splitting, hero video (19 MB), image compression, backend indexes + caching (ratings).
+2. Web/mobile perf batch: ✅ web done (route code-splitting, hero video 19.6→6.2 MB, image compression, listing filter indexes). Remaining: Ionic bundle trim (modulepreload/Ionic overlay chunk), ratings caching (deferred).
 3. Remaining hardening: env-based baseURLs, logo PNG, and non-demo test-data cleanup. Demo credential removal is the final P6 launch task.

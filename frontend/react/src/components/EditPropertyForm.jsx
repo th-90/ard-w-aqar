@@ -285,6 +285,7 @@ function EditPropertyForm({ property, onUpdate, onCancel }) {
                     src={photo.url}
                     alt="Property"
                     style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                    loading="lazy"
                   />
 
                   {/* Primary badge */}
@@ -383,6 +384,7 @@ function EditPropertyForm({ property, onUpdate, onCancel }) {
                   src={photo.previewUrl}
                   alt="New"
                   style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                  loading="lazy"
                 />
                 <span
                   className="badge bg-success position-absolute"

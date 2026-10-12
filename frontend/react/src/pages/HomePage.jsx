@@ -24,6 +24,15 @@ function HomePage({ properties: initialProperties = [], isAuthenticated, favouri
       : currentUser.role
   const isHost = isAuthenticated && roleSlug === "host"
 
+  // A full-screen autoplaying background video is exactly what the
+  // reduced-motion preference asks us to suppress, and honouring it also
+  // spares those visitors the video download entirely.
+  const [prefersReducedMotion] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  )
+
   useEffect(() => {
     if (location.hash === "#how-it-works") {
       setTimeout(() => {
@@ -148,10 +157,12 @@ function HomePage({ properties: initialProperties = [], isAuthenticated, favouri
       <section className="hero-section">
         <video
           className="hero-video"
-          autoPlay
+          autoPlay={!prefersReducedMotion}
           muted
           loop
           playsInline
+          preload={prefersReducedMotion ? "none" : "auto"}
+          poster="/assets/media/jordan-video-poster.webp"
         >
           <source src="/assets/media/jordan-video.mp4" type="video/mp4" />
         </video>

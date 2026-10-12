@@ -110,6 +110,7 @@ function BookingCard({ booking, variant, onOpen, onRate }) {
                 src={listing.primary_photo_url}
                 alt={listing.name || "Listing"}
                 style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                loading="lazy"
               />
             ) : (
               <FaUserCircle size={48} className="text-muted" />
@@ -160,6 +161,7 @@ function BookingCard({ booking, variant, onOpen, onRate }) {
                       src={renter.profile_picture_url}
                       alt={`${renter.first_name} ${renter.last_name}`}
                       style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                      loading="lazy"
                     />
                   ) : (
                     <FaUserCircle size={32} className="text-muted" />

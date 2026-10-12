@@ -13,7 +13,7 @@ function AboutUsPage() {
                         </p>
                     </div>
                     <img
-                        src="./assets/media/logo.png"
+                        src="./assets/media/logo.webp"
                         className="page-hero-logo"
                         alt="Ard w Aqar Logo"
                         onError={(e) => {
@@ -38,9 +38,10 @@ function AboutUsPage() {
                         </div>
                         <div className="col-lg-6">
                             <img
-                                src="/public/assets/media/about-mission.png"
+                                src="/assets/media/about-mission.webp"
                                 alt="Ard w Aqar mission"
                                 className="about-mission-image"
+                                loading="lazy"
                                 onError={(e) => {
                                     e.target.style.display = 'none'
                                 }}

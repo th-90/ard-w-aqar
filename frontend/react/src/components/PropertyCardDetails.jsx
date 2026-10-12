@@ -438,6 +438,7 @@ function PropertyCardDetails({ property, onClose, booking }) {
                 src={photos[currentPhotoIndex]?.url}
                 alt={prop.name || "Property"}
                 style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                loading="lazy"
               />
 
               {/* Left arrow */}
@@ -553,6 +554,7 @@ function PropertyCardDetails({ property, onClose, booking }) {
                         height: "100%",
                         objectFit: "cover",
                       }}
+                      loading="lazy"
                     />
                   </button>
                 ))}
@@ -645,6 +647,7 @@ function PropertyCardDetails({ property, onClose, booking }) {
                     height: '100%',
                     objectFit: 'cover',
                   }}
+                  loading="lazy"
                 />
               ) : (
                 <FaUserCircle size={40} className="text-muted" />

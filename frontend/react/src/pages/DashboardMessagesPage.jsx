@@ -170,6 +170,7 @@ function DashboardMessagesPage() {
                             src={counterpart.profile_picture_url}
                             alt={counterpartName(counterpart)}
                             style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                            loading="lazy"
                           />
                         ) : (
                           <FaUserCircle size={40} className="text-muted" />

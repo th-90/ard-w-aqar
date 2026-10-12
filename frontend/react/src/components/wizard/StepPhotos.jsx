@@ -146,6 +146,7 @@ function StepPhotos({ initialPhotos, onBack, onSubmit, submitting }) {
                     height: "100%",
                     objectFit: "cover",
                   }}
+                  loading="lazy"
                 />
 
                 {/* Primary badge */}

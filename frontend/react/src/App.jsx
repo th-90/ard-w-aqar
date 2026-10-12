@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react"
+import { useState, useEffect, lazy, Suspense } from "react"
 import { Routes, Route, useLocation, useNavigate } from "react-router-dom"
 
 import MainLayout from "./layouts/MainLayout"
@@ -6,34 +6,37 @@ import DashboardLayout from "./layouts/DashboardLayout"
 import ProtectedRoute from "./routes/ProtectedRoute"
 import RequireHost from "./routes/RequireHost"
 
-import HomePage from "./pages/HomePage"
-import AboutUsPage from "./pages/AboutUsPage"
-import SalePage from "./pages/SalePage"
-import ContactUsPage from "./pages/ContactUsPage"
-import ComingSoonPage from "./pages/ComingSoonPage"
-import RentPersonalPage from "./pages/RentPersonalPage"
-import RentBusinessPage from "./pages/RentBusinessPage"
-import SignUpPage from "./pages/SignUpPage"
-import LoginPage from "./pages/LoginPage"
-import ForgotPasswordPage from "./pages/ForgotPasswordPage"
-import ResetPasswordPage from "./pages/ResetPasswordPage"
-import VerifyEmailPage from "./pages/VerifyEmailPage"
-import SocialAuthCallbackPage from "./pages/SocialAuthCallbackPage"
-import SetPasswordPage from "./pages/SetPasswordPage"
-import DashboardPage from "./pages/DashboardPage"
-import ManagePropertiesPage from "./pages/DashboardManagePage"
-import PropertiesPage from "./pages/DashboardSalePage"
-import DashboardRentPersonalPage from "./pages/DashboardRentPersonalPage"
-import DashboardRentBusinessPage from "./pages/DashboardRentBusinessPage"
-import DashboardFavouritesPage from "./pages/DashboardFavouritesPage"
-import DashboardAdminPage from "./pages/DashboardAdminPage"
-import NotFoundPage from "./pages/NotFoundPage"
-import PublicProfilePage from "./pages/PublicProfilePage"
-import ProfileSettingsPage from "./pages/ProfileSettingsPage"
-import DashboardBookingsPage from "./pages/DashboardBookingsPage"
-import DashboardHostBookingsPage from "./pages/DashboardHostBookingsPage"
-import DashboardMessagesPage from "./pages/DashboardMessagesPage"
-import ConversationPage from "./pages/ConversationPage"
+// Route-level code-splitting: each page is its own chunk, so the landing
+// bundle no longer carries Leaflet, the datepicker, or the dashboard/admin
+// pages. Layouts and route guards stay static — they are the shell.
+const HomePage = lazy(() => import("./pages/HomePage"))
+const AboutUsPage = lazy(() => import("./pages/AboutUsPage"))
+const SalePage = lazy(() => import("./pages/SalePage"))
+const ContactUsPage = lazy(() => import("./pages/ContactUsPage"))
+const ComingSoonPage = lazy(() => import("./pages/ComingSoonPage"))
+const RentPersonalPage = lazy(() => import("./pages/RentPersonalPage"))
+const RentBusinessPage = lazy(() => import("./pages/RentBusinessPage"))
+const SignUpPage = lazy(() => import("./pages/SignUpPage"))
+const LoginPage = lazy(() => import("./pages/LoginPage"))
+const ForgotPasswordPage = lazy(() => import("./pages/ForgotPasswordPage"))
+const ResetPasswordPage = lazy(() => import("./pages/ResetPasswordPage"))
+const VerifyEmailPage = lazy(() => import("./pages/VerifyEmailPage"))
+const SocialAuthCallbackPage = lazy(() => import("./pages/SocialAuthCallbackPage"))
+const SetPasswordPage = lazy(() => import("./pages/SetPasswordPage"))
+const DashboardPage = lazy(() => import("./pages/DashboardPage"))
+const ManagePropertiesPage = lazy(() => import("./pages/DashboardManagePage"))
+const PropertiesPage = lazy(() => import("./pages/DashboardSalePage"))
+const DashboardRentPersonalPage = lazy(() => import("./pages/DashboardRentPersonalPage"))
+const DashboardRentBusinessPage = lazy(() => import("./pages/DashboardRentBusinessPage"))
+const DashboardFavouritesPage = lazy(() => import("./pages/DashboardFavouritesPage"))
+const DashboardAdminPage = lazy(() => import("./pages/DashboardAdminPage"))
+const NotFoundPage = lazy(() => import("./pages/NotFoundPage"))
+const PublicProfilePage = lazy(() => import("./pages/PublicProfilePage"))
+const ProfileSettingsPage = lazy(() => import("./pages/ProfileSettingsPage"))
+const DashboardBookingsPage = lazy(() => import("./pages/DashboardBookingsPage"))
+const DashboardHostBookingsPage = lazy(() => import("./pages/DashboardHostBookingsPage"))
+const DashboardMessagesPage = lazy(() => import("./pages/DashboardMessagesPage"))
+const ConversationPage = lazy(() => import("./pages/ConversationPage"))
 
 import { getFavourites } from "./services/propertyFavourite"
 import { logout } from "./services/authService"
@@ -129,6 +132,7 @@ function App() {
   return (
     <>
       <ScrollToTop />
+      <Suspense fallback={<div className="text-center mt-5">Loading...</div>}>
       <Routes>
         <Route element={<MainLayout isAuthenticated={isAuthenticated} onLogout={handleLogout} />}>
           <Route path="/" element={<HomePage isAuthenticated={isAuthenticated} favouriteIds={favouriteIds} onToggleFavourite={handleToggleFavourite} />} />
@@ -226,6 +230,7 @@ function App() {
 
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
+      </Suspense>
     </>
   )
 }

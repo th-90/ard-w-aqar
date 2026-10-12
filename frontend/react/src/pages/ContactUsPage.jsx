@@ -45,7 +45,7 @@ function ContactUsPage() {
                             <h1>Contact <em>Ard</em> <span>W</span> <em>Aqar</em></h1>
                             <p className="hero-sub contact-hero-sub">Questions about a listing, your account, or the platform? We're here to help.</p>
                         </div>
-                        <img src="./assets/media/logo.png" className="page-hero-logo" alt="Ard w Aqar Logo" />
+                        <img src="./assets/media/logo.webp" className="page-hero-logo" alt="Ard w Aqar Logo" />
                     </div>
                 </section>
             </div>
