@@ -309,7 +309,7 @@ before the open path ships; per-user limits remain evadable via cheap accounts
 | 12.3 | ✅ `ConversationController`: start, inbox, host-inbox, unread-count, show, messages, send, mark-read | participant-only via one scoped guard (uniform 404), no host_id param |
 | 12.4 | ✅ `chat-start` + `chat-send` + `chat-poll` named limiters | registered in `AppServiceProvider` |
 | 12.5 | ✅ Feature tests: authz, IDOR, self-message, length cap, XSS-as-text, rate limit, booking gate, read-only | 21 tests, each rejection path |
-| 12.6 | Web: renter inbox + thread UI; host inbox + thread | Bootstrap existing patterns |
+| 12.6 | ✅ Web: renter inbox + thread UI; host inbox + thread | `DashboardMessagesPage` (2 tabs), `ConversationPage` (10s id-cursor poll), `chatService`, nav link, "Message host" on confirmed/completed booking cards. Follow-up: nav unread badge (endpoint exists, not yet polled in layout) |
 | 12.7 | [later] Ionic: renter inbox + thread | after web complete |
 | 12.8 | [Phase 2] report/block + moderation gate for pre-booking contact | P4 dependency; flips `chat.open_contact_enabled` |
 | 12.9 | [Phase 3] real-time transport, push, attachments | new infra; separate decision |

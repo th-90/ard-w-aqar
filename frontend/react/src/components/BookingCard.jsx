@@ -1,8 +1,11 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   FaUserCircle,
   FaMapMarkerAlt,
   FaCalendarAlt,
   FaStar,
+  FaCommentDots,
 } from "react-icons/fa";
 import {
   formatDate,
@@ -10,6 +13,7 @@ import {
   getStatusBadgeClass,
   getStatusLabel,
 } from "../utils/format";
+import { startConversation } from "../services/chatService";
 
 /**
  * BookingCard
@@ -29,8 +33,33 @@ function BookingCard({ booking, variant, onOpen, onRate }) {
   const renter = booking.renter || null;
   const isRenterView = variant === "renter";
 
+  const navigate = useNavigate();
+  const [startingChat, setStartingChat] = useState(false);
+  const [chatError, setChatError] = useState("");
+
   function open() {
     onOpen(listing, booking);
+  }
+
+  // Start (or reopen) the thread with the host. Bookings are always
+  // short-term personal rentals, so the listing type is fixed. The server
+  // re-checks the confirmed-booking gate — this button is only a shortcut.
+  async function handleMessageHost(event) {
+    event.stopPropagation();
+    if (startingChat || !listing.id) return;
+
+    setStartingChat(true);
+    setChatError("");
+    try {
+      const response = await startConversation("rent_personal", listing.id);
+      navigate(`/dashboard/messages/${response.data.id}`);
+    } catch (err) {
+      setChatError(
+        err.response?.data?.message || "Could not start the conversation."
+      );
+    } finally {
+      setStartingChat(false);
+    }
   }
 
   const clickableProps = isRenterView
@@ -212,6 +241,19 @@ function BookingCard({ booking, variant, onOpen, onRate }) {
                   Rate this stay
                 </button>
               )}
+              {isRenterView &&
+                (booking.status === "confirmed" || booking.status === "completed") &&
+                listing.id && (
+                  <button
+                    type="button"
+                    className="btn btn-outline-primary btn-sm"
+                    onClick={handleMessageHost}
+                    disabled={startingChat}
+                  >
+                    <FaCommentDots className="me-1" />
+                    {startingChat ? "Opening..." : "Message host"}
+                  </button>
+                )}
               {listing.id && (
                 <button
                   type="button"
@@ -234,6 +276,15 @@ function BookingCard({ booking, variant, onOpen, onRate }) {
                 </a>
               )}
             </div>
+
+            {chatError && (
+              <div
+                className="alert alert-danger mt-2 mb-0 py-2"
+                style={{ fontSize: "13px" }}
+              >
+                {chatError}
+              </div>
+            )}
           </div>
         </div>
       </div>

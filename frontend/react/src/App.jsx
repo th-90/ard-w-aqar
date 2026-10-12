@@ -32,6 +32,8 @@ import PublicProfilePage from "./pages/PublicProfilePage"
 import ProfileSettingsPage from "./pages/ProfileSettingsPage"
 import DashboardBookingsPage from "./pages/DashboardBookingsPage"
 import DashboardHostBookingsPage from "./pages/DashboardHostBookingsPage"
+import DashboardMessagesPage from "./pages/DashboardMessagesPage"
+import ConversationPage from "./pages/ConversationPage"
 
 import { getFavourites } from "./services/propertyFavourite"
 import { logout } from "./services/authService"
@@ -198,6 +200,9 @@ function App() {
           />
 
           <Route path="bookings" element={<DashboardBookingsPage />} />
+
+          <Route path="messages" element={<DashboardMessagesPage />} />
+          <Route path="messages/:id" element={<ConversationPage />} />
 
           <Route
             path="host-bookings"

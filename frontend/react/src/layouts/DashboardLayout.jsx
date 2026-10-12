@@ -274,6 +274,10 @@ function DashboardLayout({ onLogout }) {
             My Bookings
           </NavLink>
 
+          <NavLink to="/dashboard/messages" className={getLinkClass}>
+            Messages
+          </NavLink>
+
 
         </nav>
 
