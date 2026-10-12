@@ -132,7 +132,7 @@ function PublicProfilePage({ isAuthenticated, favouriteIds, onToggleFavourite })
     // Error states
     // =========================================
     if (error === "not_found") {
-        const isOwnProfile = currentUser.id && String(currentUser.id) === String(id);
+        const isOwnProfile = currentUser?.id && String(currentUser.id) === String(id);
         return (
             <div className="container py-5">
                 <div className="text-center py-5">
